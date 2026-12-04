@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+
 body {
   @apply text-ink font-sans antialiased;
   background:
@@ -15,10 +17,13 @@ body {
 h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; @apply text-resin; }
 
 @layer components {
+  /* Grids default to one column that can shrink, so wide content (photos, long words) can't stretch the page on phones. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resin disabled:opacity-50; }
   .btn-dark { @apply btn bg-ink text-white shadow-[0_12px_28px_-10px_rgba(150,100,40,.6)] hover:bg-resin; }
   .btn-line { @apply btn border border-ink/30 hover:border-ink; }
-  .field { @apply w-full rounded-xl border border-ink/15 bg-white/60 px-4 py-3 text-sm outline-none focus:border-resin focus:ring-1 focus:ring-resin; }
+  /* 16px on phones: iPhones zoom the whole page in when you tap a smaller input and never zoom back out. */
+  .field { @apply w-full rounded-xl border border-ink/15 bg-white/60 px-4 py-3 text-base outline-none sm:text-sm focus:border-resin focus:ring-1 focus:ring-resin; }
   .label { @apply mb-1 block text-sm font-medium; }
 }
 

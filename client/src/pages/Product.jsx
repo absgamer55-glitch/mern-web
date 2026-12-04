@@ -4,6 +4,8 @@ import { api, money, allImages } from '../api.js';
 import { useCart } from '../context/CartContext.jsx';
 import Bottle from '../components/Bottle.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
+import Stars from '../components/Stars.jsx';
+import Reviews from '../components/Reviews.jsx';
 
 const chips = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -51,6 +53,8 @@ export default function Product() {
   const [error, setError] = useState('');
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
+  const [rating, setRating] = useState(null);
+  const [cartMsg, setCartMsg] = useState('');
 
   useEffect(() => { setActive(0); setQty(1); api(`/products/${id}`).then(setP).catch((e) => setError(e.message)); }, [id]);
 
@@ -97,8 +101,14 @@ export default function Product() {
 
         <div>
           <p className="text-sm text-ink/60">{p.family} · {p.size} ml</p>
-          <h1 className="mt-1 font-display text-4xl md:text-5xl">{p.name}</h1>
-          <p className="mt-4 text-2xl text-resin">{money(p.price)}</p>
+          <h1 className="mt-1 font-display text-3xl md:text-4xl">{p.name}</h1>
+          {rating && rating.count > 0 && (
+            <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm">
+              <Stars value={rating.avg} size={18} />
+              <span>{rating.avg.toFixed(1)} · {rating.count} review{rating.count === 1 ? '' : 's'}</span>
+            </a>
+          )}
+          <p className="mt-3 text-xl text-resin">{money(p.price)}</p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <div className="flex items-center rounded-full border border-ink/25">
@@ -106,10 +116,16 @@ export default function Product() {
               <span className="w-8 text-center">{qty}</span>
               <button className="px-4 py-2" onClick={() => setQty((q) => Math.min(p.stock || 1, q + 1))} aria-label="More">+</button>
             </div>
-            <button disabled={soldOut} className="btn-dark flex-1 sm:flex-none" onClick={() => { add(p, qty); nav('/cart'); }}>
+            <button disabled={soldOut} className="btn-dark flex-1 sm:flex-none" onClick={async () => {
+              setCartMsg('');
+              const r = await add(p, qty);
+              if (r === true) nav('/cart');
+              else if (typeof r === 'string') setCartMsg(r);
+            }}>
               {soldOut ? 'Sold out' : 'Add to cart'}
             </button>
           </div>
+          {cartMsg && <p className="mt-3 text-sm text-red-700" role="alert">{cartMsg}</p>}
           {!soldOut && p.stock < 6 && <p className="mt-3 text-sm text-resin">Only {p.stock} left.</p>}
           <p className="mt-6 text-sm text-ink/60">Pay on delivery, Easypaisa or JazzCash at checkout.</p>
         </div>
@@ -121,18 +137,18 @@ export default function Product() {
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             {p.description && (
               <div>
-                <h2 className="font-display text-3xl">About this <em>fragrance</em></h2>
-                <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-ink/75">{p.description}</p>
+                <h2 className="font-display text-2xl">About this <em>fragrance</em></h2>
+                <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-ink/75">{p.description}</p>
               </div>
             )}
             {notes.length > 0 && (
               <div>
-                <h2 className="font-display text-3xl">The <em>notes</em></h2>
+                <h2 className="font-display text-2xl">The <em>notes</em></h2>
                 <div className="mt-4 divide-y divide-ink/10 rounded-3xl bg-white/45 px-5">
                   {notes.map(([label, tag, v]) => (
                     <div key={label} className="py-4">
                       <div className="flex items-baseline justify-between gap-3">
-                        <h3 className="font-display text-xl">{label} notes</h3>
+                        <h3 className="font-display text-lg">{label} notes</h3>
                         <span className="text-xs uppercase tracking-widest text-ink/50">{tag}</span>
                       </div>
                       <div className="mt-3 flex flex-wrap gap-2">
@@ -146,6 +162,8 @@ export default function Product() {
           </div>
         </section>
       )}
+
+      <Reviews productId={p._id} onSummary={setRating} />
 
       {zoom && imgs.length > 0 && <Lightbox images={imgs} index={active} setIndex={setActive} onClose={() => setZoom(false)} name={p.name} />}
     </>

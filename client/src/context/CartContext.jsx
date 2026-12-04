@@ -1,25 +1,59 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { api } from '../api.js';
+import { useAuth } from './AuthContext.jsx';
 
 const CartContext = createContext(null);
 export const useCart = () => useContext(CartContext);
 
+// The cart lives in the database, one per signed-in customer.
+// add() returns true on success, a message string on failure, and false when
+// the visitor had to be sent to sign in first.
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('cart')) || []; } catch { return []; }
-  });
-  useEffect(() => localStorage.setItem('cart', JSON.stringify(items)), [items]);
+  const { user } = useAuth();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const add = (p, qty = 1) =>
-    setItems((cur) => {
-      const found = cur.find((i) => i._id === p._id);
-      if (found) return cur.map((i) => (i._id === p._id ? { ...i, qty: Math.min(i.qty + qty, p.stock || 99) } : i));
-      return [...cur, { _id: p._id, name: p.name, price: p.price, color: p.color, size: p.size, stock: p.stock, qty }];
-    });
-  const setQty = (id, qty) => setItems((cur) => cur.map((i) => (i._id === id ? { ...i, qty: Math.max(1, qty) } : i)));
-  const remove = (id) => setItems((cur) => cur.filter((i) => i._id !== id));
+  useEffect(() => { localStorage.removeItem('cart'); }, []); // the old browser-only cart
+
+  const refresh = async () => {
+    try { setItems((await api('/orders/cart')).items); } catch { /* keep what we have */ }
+  };
+
+  useEffect(() => {
+    if (!user) { setItems([]); setLoading(false); return; }
+    setLoading(true);
+    refresh().finally(() => setLoading(false));
+  }, [user?.id]);
+
+  const add = async (p, qty = 1) => {
+    if (!user) { nav('/login', { state: { from: loc.pathname } }); return false; }
+    try {
+      setItems((await api('/orders/cart/items', { method: 'POST', body: { product: p._id, qty } })).items);
+      return true;
+    } catch (e) { return e.message; }
+  };
+
+  const setQty = async (id, qty) => {
+    const q = Math.max(1, qty);
+    setItems((cur) => cur.map((i) => (i._id === id ? { ...i, qty: q } : i)));
+    try { setItems((await api(`/orders/cart/items/${id}`, { method: 'PUT', body: { qty: q } })).items); }
+    catch { refresh(); }
+  };
+
+  const remove = async (id) => {
+    setItems((cur) => cur.filter((i) => i._id !== id));
+    try { setItems((await api(`/orders/cart/items/${id}`, { method: 'DELETE' })).items); }
+    catch { refresh(); }
+  };
+
+  // Placing an order empties the cart on the server, so this only updates the screen.
   const clear = () => setItems([]);
+
   const count = items.reduce((n, i) => n + i.qty, 0);
   const total = items.reduce((n, i) => n + i.qty * i.price, 0);
 
-  return <CartContext.Provider value={{ items, add, setQty, remove, clear, count, total }}>{children}</CartContext.Provider>;
+  return <CartContext.Provider value={{ items, loading, add, setQty, remove, clear, count, total }}>{children}</CartContext.Provider>;
 }

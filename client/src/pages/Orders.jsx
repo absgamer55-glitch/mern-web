@@ -28,10 +28,23 @@ function Progress({ status }) {
 export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [state, setState] = useState('loading');
+  const [note, setNote] = useState('');
 
   useEffect(() => {
     api('/orders/mine').then((d) => { setOrders(d); setState('ok'); }).catch(() => setState('error'));
   }, []);
+
+  const payNow = async (o) => {
+    try { const { url } = await api(`/orders/${o._id}/pay`, { method: 'POST' }); window.location.href = url; }
+    catch (e) { setNote(e.message); }
+  };
+  const check = async (o) => {
+    try {
+      const r = await api(`/orders/${o._id}/verify-payment`, { method: 'POST' });
+      setOrders((cur) => cur.map((x) => (x._id === o._id ? r.order : x)));
+      setNote(r.paid ? 'Payment confirmed. Thank you!' : 'We have not received this payment yet.');
+    } catch (e) { setNote(e.message); }
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
@@ -43,6 +56,7 @@ export default function Orders() {
         <p className="mt-8 text-ink/70">You haven't ordered yet. <Link to="/shop" className="underline">Browse fragrances</Link></p>
       )}
 
+      {note && <p className="mt-6 rounded-xl bg-glass px-4 py-3 text-sm" role="status">{note}</p>}
       <div className="mt-8 space-y-5">
         {orders.map((o) => (
           <article key={o._id} className="border border-ink/15 p-5 text-sm">
@@ -60,6 +74,12 @@ export default function Orders() {
               ))}
             </ul>
             <p className="mt-3">Payment: <b>{payText(o)}</b></p>
+            {o.paymentMethod === 'card' && o.paymentStatus !== 'paid' && o.status !== 'cancelled' && (
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button onClick={() => payNow(o)} className="btn-dark !py-2">Pay now</button>
+                <button onClick={() => check(o)} className="btn-line !py-2">I already paid, check status</button>
+              </div>
+            )}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-ink/60">
               <span>Deliver to {o.shipping?.name}, {o.shipping?.address}, {o.shipping?.city}</span>
               <Link to={`/support?order=${o._id}`} className="text-ink underline underline-offset-4">Get help with this order</Link>

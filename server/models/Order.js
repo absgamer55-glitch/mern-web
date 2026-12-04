@@ -17,6 +17,7 @@ const orderSchema = new mongoose.Schema(
     paymentStatus: { type: String, enum: ['unpaid', 'awaiting_verification', 'paid', 'failed'], default: 'unpaid' },
     transactionId: { type: String, default: '' },
     payerNumber: { type: String, default: '' },
+    paymentRef: { type: String, default: '' },
   },
   { timestamps: true }
 );

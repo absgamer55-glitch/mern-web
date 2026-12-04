@@ -178,7 +178,7 @@ export default function Navbar() {
                         {firstImage(p) ? <img src={firstImage(p)} alt="" className="h-full w-full object-cover" /> : <Bottle color={p.color} label={false} className="h-full" />}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-display text-lg leading-tight">{p.name}</span>
+                        <span className="block truncate font-display text-base leading-tight">{p.name}</span>
                         <span className="text-xs text-ink/60">{p.family} · {p.size} ml</span>
                       </span>
                       <span className="text-sm">{money(p.price)}</span>

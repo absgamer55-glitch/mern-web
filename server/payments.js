@@ -1,6 +1,9 @@
-// Payment methods the shop offers. Wallet methods turn on when you set the account
-// number in .env. Card and PayPro need a merchant account with a gateway, so they
-// are listed as "coming soon" until that integration is added.
+// Payment methods the shop offers.
+//  - Cash on delivery: always on.
+//  - Card: automatic through Safepay; turns on when the Safepay keys are in .env.
+//  - Easypaisa / JazzCash (manual, customer sends money and enters the transaction ID):
+//    hidden unless you put an account number in .env.
+const safepay = require('./safepay');
 const clean = (v) => (v || '').trim();
 
 function getMethods() {
@@ -22,14 +25,13 @@ function getMethods() {
       enabled: !!clean(process.env.JAZZCASH_NUMBER),
       account: { number: clean(process.env.JAZZCASH_NUMBER), title: clean(process.env.JAZZCASH_TITLE) },
     },
-    { id: 'card', kind: 'gateway', label: 'Credit / debit card', note: 'Pay securely online.', enabled: false },
-    { id: 'paypro', kind: 'gateway', label: 'PayPro', note: 'Pay with PayPro checkout.', enabled: false },
+    { id: 'card', kind: 'gateway', label: 'Credit / debit card', note: 'Pay securely online. You are taken to a secure payment page.', enabled: safepay.configured() },
   ];
 }
 
 // What the browser may see. Account numbers are only sent for enabled wallets.
 function publicMethods() {
-  return getMethods().map(({ id, kind, label, note, enabled, account }) => ({
+  return getMethods().filter((m) => m.kind !== 'wallet' || m.enabled).map(({ id, kind, label, note, enabled, account }) => ({
     id, kind, label, note, enabled, ...(enabled && account ? { account } : {}),
   }));
 }

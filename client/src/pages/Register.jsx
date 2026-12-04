@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 
 export default function Register() {
   const { register } = useAuth();
   const nav = useNavigate();
+  const { state } = useLocation();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -13,7 +14,7 @@ export default function Register() {
 
   const submit = async (e) => {
     e.preventDefault(); setError(''); setBusy(true);
-    try { await register(form.name, form.email, form.password); nav('/shop'); }
+    try { await register(form.name, form.email, form.password); nav(state?.from || '/shop'); }
     catch (err) { setError(err.message); }
     setBusy(false);
   };
@@ -29,7 +30,7 @@ export default function Register() {
         {error && <p className="text-sm text-red-700">{error}</p>}
         <button disabled={busy} className="btn-dark w-full">{busy ? 'Creating…' : 'Create account'}</button>
       </form>
-      <p className="mt-6 text-sm text-ink/70">Already have an account? <Link to="/login" className="underline">Sign in</Link></p>
+      <p className="mt-6 text-sm text-ink/70">Already have an account? <Link to="/login" state={state} className="underline">Sign in</Link></p>
     </div>
   );
 }

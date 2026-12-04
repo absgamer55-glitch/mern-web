@@ -8,8 +8,8 @@ import Bottle from '../components/Bottle.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 
 export default function Cart() {
-  const { items, setQty, remove, clear, total } = useCart();
-  const { user } = useAuth();
+  const { items, loading, setQty, remove, clear, total } = useCart();
+  const { user, loading: authLoading } = useAuth();
   const nav = useNavigate();
   const [form, setForm] = useState({ name: user?.name || '', phone: '', address: '', city: '' });
   const [methods, setMethods] = useState([]);
@@ -45,18 +45,45 @@ export default function Cart() {
     if (!user) return nav('/login', { state: { from: '/cart' } });
     setError(''); setBusy(true);
     try {
-      await api('/orders', {
+      const order = await api('/orders', {
         method: 'POST',
         body: {
           items: items.map((i) => ({ product: i._id, qty: i.qty })), shipping: form,
           paymentMethod: method, ...(wallet ? { transactionId: tid, payerNumber: payer } : {}),
         },
       });
-      setPlaced(wallet ? 'Order placed. We will check your payment and confirm it shortly.' : 'Order placed. You pay in cash when it arrives.');
-      clear(); setTid(''); setPayer(''); loadOrders();
+      clear(); setTid(''); setPayer('');
+      if (method === 'card') {
+        try {
+          const { url } = await api(`/orders/${order._id}/pay`, { method: 'POST' });
+          window.location.href = url; // on to the secure card page
+          return;
+        } catch (err) {
+          setPlaced('Your order is saved, but the card payment could not start. Open Orders and press "Pay now".');
+          setError(err.message);
+        }
+      } else {
+        setPlaced(wallet ? 'Order placed. We will check your payment and confirm it shortly.' : 'Order placed. You pay in cash when it arrives.');
+      }
+      loadOrders();
     } catch (err) { setError(err.message); }
     setBusy(false);
   };
+
+  if (authLoading) return <p className="p-16 text-center text-ink/60">Loading…</p>;
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-xl px-5 py-20 text-center">
+        <Eyebrow className="mb-4 justify-center">Your bag</Eyebrow>
+        <h1 className="font-display text-4xl sm:text-5xl">Sign in to see your <em>cart</em></h1>
+        <p className="mt-4 text-ink/70">Your cart is saved to your account, so it follows you on any phone or computer.</p>
+        <div className="mt-8 flex justify-center gap-3">
+          <Link to="/login" state={{ from: '/cart' }} className="btn-dark">Sign in</Link>
+          <Link to="/register" state={{ from: '/cart' }} className="btn-line">Create account</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
@@ -64,16 +91,18 @@ export default function Cart() {
       <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Your <em>cart</em></h1>
       {placed && <p className="mt-6 rounded-xl bg-ink px-5 py-4 text-mist" role="status">{placed} You can follow it under <Link to="/orders" className="underline">Orders</Link>.</p>}
 
-      {!items.length ? (
+      {loading && !items.length ? (
+        <p className="mt-8 text-ink/60">Loading your cart…</p>
+      ) : !items.length ? (
         <p className="mt-8 text-ink/70">Your cart is empty. <Link to="/shop" className="underline">Browse fragrances</Link></p>
       ) : (
         <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_24rem]">
           <ul className="divide-y divide-ink/10 self-start border-y border-ink/10">
             {items.map((i) => (
               <li key={i._id} className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 py-5 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-x-5">
-                <div className="bg-glass/60 p-3"><Bottle color={i.color} className="h-20" /></div>
+                <div className="h-20 w-20 overflow-hidden rounded-xl bg-glass/60 p-2">{i.image ? <img src={i.image} alt="" className="h-full w-full rounded-lg object-cover" /> : <Bottle color={i.color} className="h-full" />}</div>
                 <div className="min-w-0">
-                  <Link to={`/product/${i._id}`} className="font-display text-xl">{i.name}</Link>
+                  <Link to={`/product/${i._id}`} className="font-display text-lg">{i.name}</Link>
                   <p className="text-sm text-ink/60">{i.size} ml · {money(i.price)}</p>
                   <button onClick={() => remove(i._id)} className="mt-1 text-sm underline underline-offset-4">Remove</button>
                 </div>

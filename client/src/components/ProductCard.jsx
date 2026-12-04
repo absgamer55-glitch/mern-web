@@ -12,7 +12,10 @@ export default function ProductCard({ p }) {
   const fav = has(p._id);
   const soldOut = p.stock === 0;
 
-  const quickAdd = () => { add(p, 1); setAdded(true); setTimeout(() => setAdded(false), 1400); };
+  const quickAdd = async () => {
+    const r = await add(p, 1);
+    if (r === true) { setAdded(true); setTimeout(() => setAdded(false), 1400); }
+  };
 
   return (
     <div className="rounded-3xl bg-white/45 p-2 transition sm:p-3 hover:bg-white/70">
@@ -37,8 +40,8 @@ export default function ProductCard({ p }) {
 
       <div className="mt-3 flex items-end justify-between gap-2 px-1 pb-1 sm:mt-4 sm:gap-3">
         <Link to={`/product/${p._id}`} className="min-w-0">
-          <h3 className="font-display text-lg leading-tight sm:text-2xl">{p.name}</h3>
-          <p className="mt-1 text-xs sm:text-sm">{money(p.price)} <span className="text-ink/50">· {p.size} ml{soldOut ? ' · Sold out' : ''}</span></p>
+          <h3 className="font-display text-base leading-tight sm:text-xl">{p.name}</h3>
+          <p className="mt-1 text-xs">{money(p.price)} <span className="text-ink/50">· {p.size} ml{p.ratingCount > 0 ? ` · ★ ${p.ratingAvg}` : ''}{soldOut ? ' · Sold out' : ''}</span></p>
         </Link>
         <button
           disabled={soldOut} onClick={quickAdd} aria-label={`Add ${p.name} to cart`}

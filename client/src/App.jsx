@@ -13,6 +13,7 @@ import Admin from './pages/Admin.jsx';
 import Profile from './pages/Profile.jsx';
 import Support from './pages/Support.jsx';
 import Orders from './pages/Orders.jsx';
+import PaymentResult from './pages/PaymentResult.jsx';
 
 // Go back to the top when a new page opens. Typing in the search box
 // (which only replaces the URL) does not jump the page.
@@ -46,6 +47,8 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={<Protected><Profile /></Protected>} />
           <Route path="/orders" element={<Protected><Orders /></Protected>} />
+          <Route path="/payment/result/:id" element={<Protected><PaymentResult /></Protected>} />
+          <Route path="/payment/cancelled/:id" element={<Protected><PaymentResult cancelled /></Protected>} />
           <Route path="/support" element={<Protected><Support /></Protected>} />
           <Route path="/admin" element={<Protected adminOnly><Admin /></Protected>} />
           <Route path="*" element={<p className="p-16 text-center">Page not found.</p>} />

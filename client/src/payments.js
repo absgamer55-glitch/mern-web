@@ -5,6 +5,8 @@ export const PAY_STATUS = { unpaid: 'Unpaid', awaiting_verification: 'Awaiting v
 export const payText = (o) => {
   const method = o.paymentMethod || 'cod';
   const status = o.paymentStatus || 'unpaid';
-  const s = method === 'cod' && status === 'unpaid' ? 'Pay on delivery' : PAY_STATUS[status];
+  const s = method === 'cod' && status === 'unpaid' ? 'Pay on delivery'
+    : method === 'card' && status === 'unpaid' ? 'Payment not completed'
+    : PAY_STATUS[status];
   return `${METHOD_LABEL[method]} · ${s}`;
 };

@@ -45,16 +45,31 @@ to
 
 and restart the server.
 
-**Payments.** Cash on delivery works out of the box. For Easypaisa and JazzCash, add your
-account number (and account title) to `server/.env`, then restart:
+**Payments.**
+- *Cash on delivery* works out of the box.
+- *Card* is automatic through Safepay (hosted checkout). Setup:
+  1. In `server`, run `npm install @sfpy/node-core`.
+  2. Create a Safepay sandbox (test) account, open Developers > API in its dashboard and copy the
+     Public API Key and the Private API Secret Key.
+  3. Put them in `server/.env` and restart the server:
 
-    EASYPAISA_NUMBER=03XXXXXXXXX
-    EASYPAISA_TITLE=Your name or business
-    JAZZCASH_NUMBER=03XXXXXXXXX
-    JAZZCASH_TITLE=Your name or business
+         SAFEPAY_ENV=sandbox
+         SAFEPAY_API_KEY=sec_...
+         SAFEPAY_SECRET_KEY=...
+         CLIENT_URL=http://localhost:5173
 
-The customer sends the money from their app and enters the transaction ID. The order then shows
-"Awaiting verification" in Admin > Orders; after you check the payment, set it to "Paid".
-Card and PayPro are listed as "Coming soon" until a gateway merchant account is connected.
+  4. Pay with one of Safepay's test cards. For real payments, get a live Safepay account, then use
+     its keys and set `SAFEPAY_ENV=production`. `CLIENT_URL` must be your real website address.
+  Until the keys are set, the Card option shows as "Coming soon" at checkout.
+- *Easypaisa / JazzCash* are optional and hidden by default. They show up only if you add
+  `EASYPAISA_NUMBER` / `JAZZCASH_NUMBER` (and `..._TITLE`) to `.env`. The customer sends the money and
+  enters the transaction ID, and you mark the order Paid in Admin > Orders.
 
 Prices are shown in Rs.
+
+## Cart and reviews
+
+The cart is saved in the database for each signed-in customer (so it follows them from phone to laptop).
+Visitors who are not signed in are asked to sign in when they add something to the cart.
+Customers can leave one star rating and review per fragrance on the product page; admins can delete any
+review there. The shop shows the average rating on each card.
