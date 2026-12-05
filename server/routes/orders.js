@@ -5,6 +5,8 @@ const Cart = require('../models/Cart');
 const { protect, adminOnly } = require('../middleware/auth');
 const { getMethods, publicMethods } = require('../payments');
 const safepay = require('../safepay');
+const crypto = require('crypto');
+const { COURIERS } = require('../couriers');
 
 const clientUrl = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
 
@@ -127,6 +129,92 @@ router.put('/:id/payment', protect, adminOnly, async (req, res, next) => {
       .populate('user', 'name email');
     if (!o) return res.status(404).json({ message: 'Order not found' });
     res.json(o);
+  } catch (e) { next(e); }
+});
+
+// ---------- Zelvo Express webhook ----------
+// Zelvo calls this when a parcel is booked. It carries the CN (tracking) number and our order reference.
+// The signature header is an HMAC-SHA256 of the raw request body, made with the signing secret.
+function validZelvoSignature(req) {
+  const secret = process.env.ZELVO_WEBHOOK_SECRET;
+  const sig = String(req.get('X-Zelvo-Signature') || '').trim().replace(/^sha256=/i, '');
+  if (!secret || !req.rawBody || !sig) return false;
+  const hex = crypto.createHmac('sha256', secret).update(req.rawBody).digest('hex');
+  const b64 = crypto.createHmac('sha256', secret).update(req.rawBody).digest('base64');
+  const safeEqual = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+  return safeEqual(hex, sig.toLowerCase()) || safeEqual(b64, sig);
+}
+
+// The reference we give Zelvo is the 6-character order code (as shown in Admin), or the full order id.
+async function findOrderByRef(ref) {
+  const r = String(ref || '').trim();
+  if (/^[0-9a-f]{24}$/i.test(r)) return Order.findById(r);
+  const m = r.match(/([0-9a-f]{6})\s*$/i);
+  if (!m) return null;
+  const found = await Order.find({
+    $expr: { $regexMatch: { input: { $toString: '$_id' }, regex: `${m[1]}$`, options: 'i' } },
+  }).limit(2);
+  return found.length === 1 ? found[0] : null;
+}
+
+router.post('/zelvo-webhook', async (req, res) => {
+  try {
+    if (!process.env.ZELVO_WEBHOOK_SECRET) return res.status(503).json({ message: 'Zelvo webhook is not set up on this server' });
+    if (!req.rawBody) {
+      console.error('Zelvo webhook: raw body missing. Update express.json() in server/index.js (see README).');
+      return res.status(500).json({ message: 'Server setup incomplete' });
+    }
+    if (!validZelvoSignature(req)) return res.status(401).json({ message: 'Invalid signature' });
+
+    const { event, data = {} } = req.body || {};
+    if (event !== 'order.booked' || !data.cn_number) {
+      console.log(`Zelvo webhook received and ignored (event: ${event || 'none'}, cn: ${data.cn_number || 'none'})`);
+      return res.json({ ok: true, ignored: true });
+    }
+
+    const order = await findOrderByRef(data.order_reference);
+    if (!order) {
+      // Answer 200 anyway so Zelvo does not keep retrying a reference we do not know.
+      console.warn(`Zelvo webhook: no order matches reference "${data.order_reference}"`);
+      return res.json({ ok: true, matched: false });
+    }
+
+    const cn = String(data.cn_number).trim();
+    if (order.trackingNumber !== cn) { // retries of the same event change nothing
+      order.courier = 'zelvo';
+      order.trackingNumber = cn;
+      order.carrier = String(data.courier_name || '').trim();
+      order.trackingEvents.push({
+        status: 'booked',
+        message: `Parcel booked${order.carrier ? ` with ${order.carrier}` : ''} through ${COURIERS.zelvo.name}`,
+      });
+      if (['pending', 'confirmed'].includes(order.status)) order.status = 'shipped';
+      await order.save();
+    }
+    res.json({ ok: true, matched: true });
+  } catch (e) {
+    console.error('Zelvo webhook error:', e);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Admin saves the courier's tracking number. The order is then marked as shipped.
+router.put('/:id/tracking', protect, adminOnly, async (req, res, next) => {
+  try {
+    const courier = req.body.courier || 'zelvo';
+    const tn = String(req.body.trackingNumber || '').trim();
+    if (!COURIERS[courier]) return res.status(400).json({ message: 'Unknown courier' });
+
+    const o = await Order.findById(req.params.id);
+    if (!o) return res.status(404).json({ message: 'Order not found' });
+    o.courier = tn ? courier : '';
+    o.trackingNumber = tn;
+    if (tn && ['pending', 'confirmed'].includes(o.status)) {
+      o.status = 'shipped';
+      o.trackingEvents.push({ status: 'shipped', message: `Handed to ${COURIERS[courier].name}` });
+    }
+    await o.save();
+    res.json(await Order.findById(o._id).populate('user', 'name email'));
   } catch (e) { next(e); }
 });
 

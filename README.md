@@ -73,3 +73,19 @@ The cart is saved in the database for each signed-in customer (so it follows the
 Visitors who are not signed in are asked to sign in when they add something to the cart.
 Customers can leave one star rating and review per fragrance on the product page; admins can delete any
 review there. The shop shows the average rating on each card.
+
+## Zelvo Express tracking (booking webhook)
+
+1. In `server/index.js` change the JSON line to (it keeps the raw body so the signature can be checked):
+
+       app.use(express.json({ limit: '10mb', verify: (req, res, buf) => { req.rawBody = buf; } }));
+
+2. In the Zelvo Seller Portal > API & Webhooks set the Callback Webhook URL to
+   `https://YOUR-BACKEND.onrender.com/api/orders/zelvo-webhook`, set Webhook Delivery Status to Active,
+   and Save. Copy the Signing Secret that appears.
+3. On Render add `ZELVO_WEBHOOK_SECRET` with that secret and redeploy.
+4. When you book a parcel in Zelvo, type the **Order reference** shown in Admin > Orders as the order
+   reference. When Zelvo confirms the booking, the order gets its tracking number, courier and shipped status
+   automatically. Use "Send Test Webhook" to check the connection (it reports an unknown reference in the Render logs).
+
+Zelvo's webhook only reports bookings. Live tracking scans need Zelvo's Tracking API.

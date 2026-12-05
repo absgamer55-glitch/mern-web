@@ -97,7 +97,7 @@ function Hero() {
       {s.image && (
         <img src={s.image} alt="" className="hidden object-cover md:absolute md:inset-y-0 md:right-0 md:block md:h-full md:w-[55%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
       )}
-      <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-5 pb-10 pt-10 md:min-h-[40rem] md:grid-cols-2 md:py-16">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-5 pb-10 pt-10 md:min-h-[40rem] md:grid-cols-1 md:py-16">
         <div key={`t${i}`} className={`fade-in ${s.dark ? 'text-white' : 'text-ink'}`}>
           <Eyebrow className="max-w-sm">{s.eyebrow}</Eyebrow>
           <h1 className={`mt-6 font-display text-4xl leading-[1.05] sm:text-5xl md:text-7xl ${s.emColor || ''}`}>{s.title}</h1>

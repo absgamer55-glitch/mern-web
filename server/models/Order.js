@@ -18,6 +18,17 @@ const orderSchema = new mongoose.Schema(
     transactionId: { type: String, default: '' },
     payerNumber: { type: String, default: '' },
     paymentRef: { type: String, default: '' },
+    courier: { type: String, default: '' },
+    carrier: { type: String, default: '' }, // the courier Zelvo handed the parcel to (e.g. PostEx)
+    trackingNumber: { type: String, default: '' },
+    trackingEvents: [
+      {
+        status: String,
+        message: String,
+        location: String,
+        at: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );
