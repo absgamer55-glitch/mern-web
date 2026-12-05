@@ -2,13 +2,53 @@ import { useEffect, useState } from 'react';
 import { api, money, firstImage } from '../api.js';
 import { fileToDataUrl } from '../image.js';
 import { METHOD_LABEL, PAY_STATUS } from '../payments.js';
-import TicketThread from '../components/TicketThread.jsx';
+import { COURIERS } from '../couriers.js';
+import TicketThread, { shortId } from '../components/TicketThread.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
 const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 const MAX_PHOTOS = 4;
 const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', size: 50, stock: 10, color: '#B8791F', image: '', images: [], featured: false };
+
+// Everything the Zelvo booking form asks for, ready to paste.
+function BookingCopy({ order }) {
+  const [copied, setCopied] = useState(false);
+  const ref = shortId(order._id).slice(1);
+  const cod = order.paymentMethod === 'cod' && order.paymentStatus !== 'paid' ? order.total : 0;
+  const text = [
+    `Order reference: ${ref}`,
+    `Name: ${order.shipping?.name}`,
+    `Phone: ${order.shipping?.phone}`,
+    `City: ${order.shipping?.city}`,
+    `Address: ${order.shipping?.address}`,
+    `COD amount: ${cod}`,
+    `Items: ${order.items.map((i) => `${i.name} x${i.qty}`).join(', ')}`,
+  ].join('\n');
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ }
+  };
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-3">
+      <span className="text-ink/60">Order reference for Zelvo: <b className="text-ink">{ref}</b></span>
+      <button type="button" className="btn-line !py-2" onClick={copy}>{copied ? 'Copied' : 'Copy booking details'}</button>
+    </div>
+  );
+}
+
+function TrackingEditor({ order, onSave }) {
+  const [num, setNum] = useState(order.trackingNumber || '');
+  const [busy, setBusy] = useState(false);
+  const changed = num.trim() !== (order.trackingNumber || '');
+  const submit = async (e) => { e.preventDefault(); setBusy(true); await onSave(order._id, num); setBusy(false); };
+  return (
+    <form onSubmit={submit} className="mt-3 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-3">
+      <span className="text-ink/60">Courier: <b className="text-ink">{COURIERS.zelvo.name}{order.carrier ? ` (${order.carrier})` : ''}</b></span>
+      <input className="field !w-60 max-w-full" placeholder="Tracking number" value={num} onChange={(e) => setNum(e.target.value)} aria-label="Tracking number" />
+      <button className="btn-line !py-2" disabled={busy || !changed}>{busy ? 'Saving…' : order.trackingNumber ? 'Update' : 'Save and mark shipped'}</button>
+    </form>
+  );
+}
 
 export default function Admin() {
   const [tab, setTab] = useState('products');
@@ -90,6 +130,11 @@ export default function Admin() {
   };
   const setPayment = async (id, paymentStatus) => {
     try { patchOrder(await api(`/orders/${id}/payment`, { method: 'PUT', body: { paymentStatus } })); } catch (err) { setMsg(err.message); }
+  };
+
+  const saveTracking = async (id, trackingNumber) => {
+    try { patchOrder(await api(`/orders/${id}/tracking`, { method: 'PUT', body: { courier: 'zelvo', trackingNumber } })); setMsg('Tracking saved.'); }
+    catch (err) { setMsg(err.message); }
   };
 
   const swap = (t) => setTickets((cur) => cur.map((x) => (x._id === t._id ? t : x)));
@@ -223,6 +268,8 @@ export default function Admin() {
               </div>
               <p className="mt-2">{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')} — <b>{money(o.total)}</b></p>
               <p className="mt-1 text-ink/60">Deliver to {o.shipping?.name}, {o.shipping?.address}, {o.shipping?.city} · {o.shipping?.phone}</p>
+              <BookingCopy order={o} />
+              <TrackingEditor key={`${o._id}-${o.trackingNumber}`} order={o} onSave={saveTracking} />
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-3">
                 <span>
                   <b>{METHOD_LABEL[o.paymentMethod] || METHOD_LABEL.cod}</b>

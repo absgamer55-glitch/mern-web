@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, money } from '../api.js';
 import { shortId } from '../components/TicketThread.jsx';
 import { payText } from '../payments.js';
+import { COURIERS } from '../couriers.js';
 import Eyebrow from '../components/Eyebrow.jsx';
 
 const STEPS = ['pending', 'confirmed', 'shipped', 'delivered'];
@@ -22,6 +23,31 @@ function Progress({ status }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+function TrackingInfo({ o }) {
+  const [copied, setCopied] = useState(false);
+  if (!o.trackingNumber) return null;
+  const c = COURIERS[o.courier] || COURIERS.zelvo;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(o.trackingNumber); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ }
+  };
+  return (
+    <div className="mt-4 rounded-2xl bg-white/50 p-4">
+      <p>
+        Shipped with <b>{c.name}{o.carrier ? ` (${o.carrier})` : ''}</b> · Tracking no. <b>{o.trackingNumber}</b>
+        <button onClick={copy} className="ml-3 text-xs underline underline-offset-4">{copied ? 'Copied' : 'Copy'}</button>
+      </p>
+      <a href={c.trackUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block underline underline-offset-4">Track on {c.name} →</a>
+      {o.trackingEvents?.length > 0 && (
+        <ol className="mt-3 space-y-1 border-l border-ink/20 pl-4 text-ink/80">
+          {[...o.trackingEvents].reverse().map((ev, i) => (
+            <li key={i}><span className="text-ink/50">{new Date(ev.at).toLocaleString()}</span> · {ev.message}{ev.location ? ` (${ev.location})` : ''}</li>
+          ))}
+        </ol>
+      )}
+    </div>
   );
 }
 
@@ -80,6 +106,7 @@ export default function Orders() {
                 <button onClick={() => check(o)} className="btn-line !py-2">I already paid, check status</button>
               </div>
             )}
+            <TrackingInfo o={o} />
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-ink/60">
               <span>Deliver to {o.shipping?.name}, {o.shipping?.address}, {o.shipping?.city}</span>
               <Link to={`/support?order=${o._id}`} className="text-ink underline underline-offset-4">Get help with this order</Link>
