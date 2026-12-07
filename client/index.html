@@ -1,13 +1,49 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FTD — Perfume</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
-  </head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- 1. Website Name / Title (Shows as the blue clickable link on Google) -->
+  <title>Your Website Name - Short Tagline</title>
+
+  <!-- 2. Website Description (Shows right below the title on Google) -->
+  <meta 
+    name="description" 
+    content="Write a clear 150-160 character summary of what your website does." 
+  />
+
+  <!-- 3. Favicon / Site Icon (Shows as the small circular logo next to your name on Google) -->
+  <link rel="icon" type="image/png" sizes="48x48" href="https://yourwebsite.com" />
+  <link rel="apple-touch-icon" href="https://yourwebsite.com" />
+
+  <!-- 4. Social Media & Link Preview Tags (WhatsApp, Facebook, LinkedIn, etc.) -->
+  <meta property="og:site_name" content="Your Website Name" />
+  <meta property="og:title" content="Your Website Name - Short Tagline" />
+  <meta property="og:description" content="Write a clear summary of what your website does." />
+  <meta property="og:image" content="https://yourwebsite.com" />
+  <meta property="og:url" content="https://yourwebsite.com" />
+  <meta property="og:type" content="website" />
+
+  <!-- 5. Google Structured Data (Helps Google officially recognize your Brand Name & Logo) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Your Website Name",
+      "url": "https://yourwebsite.com",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Your Website Name",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://yourwebsite.com"
+        }
+      }
+    }
+  </script>
+</head>
+
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
