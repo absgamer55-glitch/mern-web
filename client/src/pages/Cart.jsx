@@ -6,8 +6,10 @@ import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import Bottle from '../components/Bottle.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
+import { useSeo } from '../seo.js';
 
 export default function Cart() {
+  useSeo({ title: 'Your cart | FTD', noindex: true });
   const { items, loading, setQty, remove, clear, total } = useCart();
   const { user, loading: authLoading } = useAuth();
   const nav = useNavigate();

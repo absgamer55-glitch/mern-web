@@ -14,6 +14,7 @@ import Profile from './pages/Profile.jsx';
 import Support from './pages/Support.jsx';
 import Orders from './pages/Orders.jsx';
 import PaymentResult from './pages/PaymentResult.jsx';
+import { useSeo } from './seo.js';
 
 // Go back to the top when a new page opens. Typing in the search box
 // (which only replaces the URL) does not jump the page.
@@ -27,6 +28,11 @@ function ScrollToTop() {
     if (pathChanged || navType === 'PUSH') window.scrollTo(0, 0);
   }, [location.key]);
   return null;
+}
+
+function NotFound() {
+  useSeo({ title: 'Page not found | FTD', noindex: true });
+  return <p className="p-16 text-center">Page not found.</p>;
 }
 
 export default function App() {
@@ -51,7 +57,7 @@ export default function App() {
           <Route path="/payment/cancelled/:id" element={<Protected><PaymentResult cancelled /></Protected>} />
           <Route path="/support" element={<Protected><Support /></Protected>} />
           <Route path="/admin" element={<Protected adminOnly><Admin /></Protected>} />
-          <Route path="*" element={<p className="p-16 text-center">Page not found.</p>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       {!bare && <Footer />}

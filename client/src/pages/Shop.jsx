@@ -5,6 +5,7 @@ import { searchProducts } from '../search.js';
 import ProductCard from '../components/ProductCard.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 import { useFavs } from '../context/FavContext.jsx';
+import { useSeo, SITE } from '../seo.js';
 
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
 
@@ -12,6 +13,14 @@ export default function Shop() {
   const [params, setParams] = useSearchParams();
   const family = params.get('family') || '';
   const q = params.get('q') || '';
+  useSeo({
+    title: family ? `${family} perfumes | FTD` : 'Shop perfumes | FTD',
+    description: family
+      ? `Shop ${family.toLowerCase()} perfumes from FTD. Small-batch fragrances made by hand. Pay on delivery.`
+      : SITE.description,
+    path: family ? `/shop?family=${family}` : '/shop',
+    noindex: !!q.trim(), // search results are not pages for Google
+  });
   const { ids } = useFavs();
   const [saved, setSaved] = useState(false);
   const [all, setAll] = useState([]);

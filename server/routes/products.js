@@ -23,6 +23,21 @@ router.get('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// A product photo as a normal image address (for Google, link previews and product data).
+router.get('/:id/image/:n', async (req, res, next) => {
+  try {
+    const p = await Product.findById(req.params.id).select('image images');
+    const list = p?.images?.length ? p.images : p?.image ? [p.image] : [];
+    const src = list[parseInt(req.params.n, 10) || 0];
+    if (!src) return res.status(404).end();
+    if (/^https?:\/\//i.test(src)) return res.redirect(302, src);
+    const m = src.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
+    if (!m) return res.status(404).end();
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.type(m[1]).send(Buffer.from(m[2], 'base64'));
+  } catch (e) { next(e); }
+});
+
 router.post('/', protect, adminOnly, async (req, res, next) => {
   try { res.status(201).json(await Product.create(req.body)); } catch (e) { next(e); }
 });

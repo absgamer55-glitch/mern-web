@@ -5,6 +5,7 @@ import { shortId } from '../components/TicketThread.jsx';
 import { payText } from '../payments.js';
 import { COURIERS } from '../couriers.js';
 import Eyebrow from '../components/Eyebrow.jsx';
+import { useSeo } from '../seo.js';
 
 const STEPS = ['pending', 'confirmed', 'shipped', 'delivered'];
 
@@ -52,6 +53,7 @@ function TrackingInfo({ o }) {
 }
 
 export default function Orders() {
+  useSeo({ title: 'Your orders | FTD', noindex: true });
   const [orders, setOrders] = useState([]);
   const [state, setState] = useState('loading');
   const [note, setNote] = useState('');

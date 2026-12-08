@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import Bottle from '../components/Bottle.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
+import { useSeo } from '../seo.js';
 
 // To use real photos instead of the drawn scene, put them in client/public
 // and add  image: '/hero-1.jpg'  to a slide below.
@@ -136,6 +137,7 @@ const families = [
 ];
 
 export default function Home() {
+  useSeo({ path: '/' });
   const [featured, setFeatured] = useState([]);
   useEffect(() => {
     api('/products').then((all) => {
@@ -154,7 +156,7 @@ export default function Home() {
           <h2 className="font-display text-4xl sm:text-5xl md:text-6xl">Most <em>loved</em></h2>
           <Link to="/shop" className="inline-flex items-center gap-2 border-b border-ink pb-1 text-sm">See all <Arrow /></Link>
         </div>
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:mt-10 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-6 lg:grid-cols-3">
           {featured.map((p) => <ProductCard key={p._id} p={p} />)}
         </div>
         {!featured.length && <p className="mt-8 text-ink/60">No fragrances yet. Add some from the admin panel.</p>}

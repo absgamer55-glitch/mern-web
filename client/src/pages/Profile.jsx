@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { api, money } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { shortId } from '../components/TicketThread.jsx';
+import { useSeo } from '../seo.js';
 
 export default function Profile() {
+  useSeo({ title: 'Your profile | FTD', noindex: true });
   const { user, updateUser } = useAuth();
   const [info, setInfo] = useState({ name: user.name, email: user.email });
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' });

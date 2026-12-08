@@ -3,10 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 import { api, money } from '../api.js';
 import TicketThread, { shortId } from '../components/TicketThread.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
+import { useSeo } from '../seo.js';
 
 const CATEGORIES = ['Delivery', 'Damaged item', 'Wrong item', 'Refund', 'Other'];
 
 export default function Support() {
+  useSeo({ title: 'Customer care | FTD', noindex: true });
   const [params] = useSearchParams();
   const [orders, setOrders] = useState([]);
   const [tickets, setTickets] = useState([]);

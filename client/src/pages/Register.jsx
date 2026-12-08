@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
+import { useSeo } from '../seo.js';
 
 export default function Register() {
+  useSeo({ title: 'Create account | FTD', noindex: true });
   const { register } = useAuth();
   const nav = useNavigate();
   const { state } = useLocation();

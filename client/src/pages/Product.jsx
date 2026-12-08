@@ -6,6 +6,7 @@ import Bottle from '../components/Bottle.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 import Stars from '../components/Stars.jsx';
 import Reviews from '../components/Reviews.jsx';
+import { useSeo, productSeo } from '../seo.js';
 
 const chips = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -57,6 +58,8 @@ export default function Product() {
   const [cartMsg, setCartMsg] = useState('');
 
   useEffect(() => { setActive(0); setQty(1); api(`/products/${id}`).then(setP).catch((e) => setError(e.message)); }, [id]);
+
+  useSeo(p ? productSeo(p) : { title: 'Perfume | FTD', noindex: true });
 
   if (error) return <p className="p-16 text-center">{error}. <Link to="/shop" className="underline">Back to shop</Link></p>;
   if (!p) return <p className="p-16 text-center text-ink/60">Loading…</p>;

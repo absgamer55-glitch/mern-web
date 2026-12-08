@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import Eyebrow from '../components/Eyebrow.jsx';
+import { useSeo } from '../seo.js';
 
 // Where the customer lands after the secure card page. The server asks the payment
 // provider directly whether the payment really went through.
 export default function PaymentResult({ cancelled = false }) {
+  useSeo({ title: 'Card payment | FTD', noindex: true });
   const { id } = useParams();
   const [phase, setPhase] = useState(cancelled ? 'cancelled' : 'checking');
   const [error, setError] = useState('');

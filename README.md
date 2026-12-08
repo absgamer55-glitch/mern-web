@@ -89,3 +89,19 @@ review there. The shop shows the average rating on each card.
    automatically. Use "Send Test Webhook" to check the connection (it reports an unknown reference in the Render logs).
 
 Zelvo's webhook only reports bookings. Live tracking scans need Zelvo's Tracking API.
+
+## SEO and how the site looks in Google
+
+- **Name, logo and description:** set in `client/index.html` (title, description, `WebSite` and `Organization`
+  data) and the icons in `client/public/` (`favicon.svg`, `favicon-48.png`, `logo-512.png`, `og-default.png`).
+  The included logo is a simple "FTD" placeholder. To use your real logo, replace those files and keep the names.
+- **Your website address:** on Cloudflare Pages add the variable `VITE_SITE_URL` (for example
+  `https://www.yourdomain.com`, no trailing slash) and redeploy. Until it is set, the share image and the
+  name/logo data are left out of the page.
+- **Every page** sets its own title, description and share preview. Cart, orders, profile, admin and
+  sign-in pages are marked `noindex`. Product pages also send Google the price (PKR), stock and star rating.
+- **`/sitemap.xml` and `/robots.txt`** are made automatically by Cloudflare Functions (folder `client/functions`).
+  The sitemap lists the home page, the shop and every perfume. It reads them through `VITE_API_URL`.
+- **Photos:** each product photo also has a normal address, `/api/products/ID/image/0`, so Google can show it.
+- **After deploying:** add your site in Google Search Console, submit `https://YOUR-DOMAIN/sitemap.xml`
+  and use "Request indexing" on the home page.

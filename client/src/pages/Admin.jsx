@@ -5,6 +5,7 @@ import { METHOD_LABEL, PAY_STATUS } from '../payments.js';
 import { COURIERS } from '../couriers.js';
 import TicketThread, { shortId } from '../components/TicketThread.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
+import { useSeo } from '../seo.js';
 
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
 const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
@@ -51,6 +52,7 @@ function TrackingEditor({ order, onSave }) {
 }
 
 export default function Admin() {
+  useSeo({ title: 'Admin | FTD', noindex: true });
   const [tab, setTab] = useState('products');
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
