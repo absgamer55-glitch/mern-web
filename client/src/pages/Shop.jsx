@@ -14,9 +14,9 @@ export default function Shop() {
   const family = params.get('family') || '';
   const q = params.get('q') || '';
   useSeo({
-    title: family ? `${family} perfumes | FTD` : 'Shop perfumes | FTD',
+    title: family ? `${family} perfumes | FD Scents` : 'Shop perfumes | FD Scents',
     description: family
-      ? `Shop ${family.toLowerCase()} perfumes from FTD. Small-batch fragrances made by hand. Pay on delivery.`
+      ? `Shop ${family.toLowerCase()} perfumes from FD Scents. Delivered across Pakistan, pay on delivery.`
       : SITE.description,
     path: family ? `/shop?family=${family}` : '/shop',
     noindex: !!q.trim(), // search results are not pages for Google

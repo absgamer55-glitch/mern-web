@@ -28,8 +28,9 @@ export default function Bottle({ color = '#D9A03B', rise = false, label = true, 
       <rect x="25" y="90" width="5" height="88" rx="2.5" fill="#fff" fillOpacity=".55" />
       {label && (
         <>
-          <text x="60" y="132" textAnchor="middle" fontFamily="'Bodoni Moda', serif" fontSize="20" letterSpacing="2" fill={text}>FTD</text>
-          <text x="60" y="146" textAnchor="middle" fontFamily="'DM Sans', sans-serif" fontSize="5" letterSpacing="1.6" fill={text}>EAU DE PARFUM</text>
+          <text x="60" y="124" textAnchor="middle" fontFamily="Fraunces, Georgia, serif" fontSize="22" fontWeight="600" letterSpacing="3" fill={text}>FD</text>
+          <text x="60" y="137" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif" fontSize="6.5" fontWeight="600" letterSpacing="3.2" fill={text}>SCENTS</text>
+          <text x="60" y="152" textAnchor="middle" fontFamily="'Plus Jakarta Sans', sans-serif" fontSize="4" letterSpacing="1.6" fill={text} fillOpacity=".8">EAU DE PARFUM</text>
         </>
       )}
     </svg>

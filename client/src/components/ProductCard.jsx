@@ -5,7 +5,8 @@ import { money, firstImage } from '../api.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useFavs } from '../context/FavContext.jsx';
 
-export default function ProductCard({ p }) {
+// `wide` = bigger photo (less padding, taller picture). Used on the home page.
+export default function ProductCard({ p, wide = false }) {
   const { add } = useCart();
   const { has, toggle } = useFavs();
   const [added, setAdded] = useState(false);
@@ -19,11 +20,11 @@ export default function ProductCard({ p }) {
   };
 
   return (
-    <div className="group rounded-[1.75rem] border border-ink/5 bg-white p-2 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-3">
+    <div className={`group rounded-[1.75rem] border border-ink/5 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${wide ? 'p-1 sm:p-1.5' : 'p-2 sm:p-3'}`}>
       <div className="relative">
         <Link to={`/product/${p._id}`} className="block" aria-label={p.name}>
           <div
-            className={`flex aspect-square items-center justify-center overflow-hidden rounded-[1.25rem] ${firstImage(p) ? '' : 'p-4 sm:p-8'}`}
+            className={`flex ${wide ? 'aspect-[4/5]' : 'aspect-square'} items-center justify-center overflow-hidden rounded-[1.25rem] ${firstImage(p) ? '' : 'p-4 sm:p-8'}`}
             style={{ background: `linear-gradient(160deg, ${p.color}55, ${p.color}18)` }}
           >
             {firstImage(p)
@@ -45,7 +46,7 @@ export default function ProductCard({ p }) {
         </button>
       </div>
 
-      <div className="mt-3 flex items-end justify-between gap-2 px-1 pb-1 sm:mt-4 sm:gap-3">
+      <div className={`mt-3 flex items-end justify-between gap-2 pb-1 sm:mt-4 sm:gap-3 ${wide ? 'px-2 sm:px-3' : 'px-1'}`}>
         <Link to={`/product/${p._id}`} className="min-w-0">
           <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 sm:text-[11px]">{p.family}</span>
           <h3 className="mt-0.5 truncate font-display text-base leading-tight sm:text-xl">{p.name}</h3>

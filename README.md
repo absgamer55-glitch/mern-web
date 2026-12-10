@@ -1,4 +1,4 @@
-# FTD — Perfume store (MERN + Tailwind, plain JavaScript)
+# FD Scents — Perfume store (MERN + Tailwind, plain JavaScript)
 
 Pages: Home, Shop, Product, Cart/Checkout, plus Sign in, Sign up and an Admin panel.
 
@@ -29,7 +29,7 @@ npm run dev              # http://localhost:5173
 - See every order and change its status (pending → confirmed → shipped → delivered / cancelled)
 
 ## Rename the brand
-Search for "FTD" in `client/index.html`, `Bottle.jsx`, `Navbar.jsx`, `Footer.jsx`, `Home.jsx`, `Register.jsx`, `TicketThread.jsx`.
+The name lives in `client/src/seo.js`, `client/index.html`, `client/public/manifest.webmanifest` and the logo in `client/src/components/Logo.jsx` (FD on top, Scents underneath; also used by `Bottle.jsx`).
 
 ## Product photos, notes and payments
 
@@ -90,7 +90,7 @@ the City field suggests the cities Insta World delivers to. The key stays on the
 
 - **Name, logo and description:** set in `client/index.html` (title, description, `WebSite` and `Organization`
   data) and the icons in `client/public/` (`favicon.svg`, `favicon-48.png`, `logo-512.png`, `og-default.png`).
-  The included logo is a simple "FTD" placeholder. To use your real logo, replace those files and keep the names.
+  The included icon is a gold "FD" monogram on black. To use your real logo, replace those files and keep the names.
 - **Your website address:** on Cloudflare Pages add the variable `VITE_SITE_URL` (for example
   `https://www.yourdomain.com`, no trailing slash) and redeploy. Until it is set, the share image and the
   name/logo data are left out of the page.
@@ -99,8 +99,18 @@ the City field suggests the cities Insta World delivers to. The key stays on the
 - **`/sitemap.xml` and `/robots.txt`** are made automatically by Cloudflare Functions (folder `client/functions`).
   The sitemap lists the home page, the shop and every perfume. It reads them through `VITE_API_URL`.
 - **Photos:** each product photo also has a normal address, `/api/products/ID/image/0`, so Google can show it.
-- **After deploying:** add your site in Google Search Console, submit `https://YOUR-DOMAIN/sitemap.xml`
-  and use "Request indexing" on the home page.
+- **Google Search Console (one-time setup, after deploying):**
+  1. Open https://search.google.com/search-console and click **Add property** > **URL prefix**, then enter your full
+     address, e.g. `https://www.yourdomain.com/`.
+  2. Choose the **HTML tag** verification method. Google shows a line like
+     `<meta name="google-site-verification" content="AbC123..." />`. Copy only the part inside `content="..."`.
+  3. On Cloudflare Pages add the variable `VITE_GOOGLE_SITE_VERIFICATION` with that value and redeploy
+     (the build puts the tag in the page for you). Back in Search Console press **Verify**.
+  4. Go to **Sitemaps**, type `sitemap.xml` and press Submit.
+  5. Go to **URL Inspection**, paste your home page address and press **Request indexing**.
+  Private pages (cart, orders, admin, sign-in...) are blocked in `robots.txt` and marked `noindex`.
+  Note: `/sitemap.xml` and `/robots.txt` are Cloudflare Functions, so they only work on Cloudflare Pages
+  (not on Vercel, which `vercel.json` would suggest).
 
 ## Parcel weight (Insta World)
 
@@ -118,4 +128,3 @@ Admin > **Banners & offers** adds:
 Each one can have a button link, a colour, an optional photo and an end date (it hides itself after that).
 Put stars around words in a title to show them in italics, like `Winter sale *30% off*`.
 Setting an **Old price** on a fragrance shows a sale badge (-X%) and a crossed-out price in the shop.
-

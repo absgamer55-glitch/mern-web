@@ -8,7 +8,7 @@ import { useSeo } from '../seo.js';
 const CATEGORIES = ['Delivery', 'Damaged item', 'Wrong item', 'Refund', 'Other'];
 
 export default function Support() {
-  useSeo({ title: 'Customer care | FTD', noindex: true });
+  useSeo({ title: 'Customer care | FD Scents', noindex: true });
   const [params] = useSearchParams();
   const [orders, setOrders] = useState([]);
   const [tickets, setTickets] = useState([]);

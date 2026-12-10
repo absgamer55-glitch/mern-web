@@ -5,7 +5,7 @@ import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 export default function Login() {
-  useSeo({ title: 'Sign in | FTD', noindex: true });
+  useSeo({ title: 'Sign in | FD Scents', noindex: true });
   const { login } = useAuth();
   const nav = useNavigate();
   const { state } = useLocation();

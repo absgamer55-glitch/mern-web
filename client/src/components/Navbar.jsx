@@ -6,6 +6,7 @@ import { useProducts } from '../useProducts.js';
 import { searchProducts } from '../search.js';
 import { money, firstImage } from '../api.js';
 import Bottle from './Bottle.jsx';
+import Logo from './Logo.jsx';
 import { SmartLink } from './Offers.jsx';
 import { useBanners } from '../banners.js';
 
@@ -129,7 +130,7 @@ export default function Navbar() {
             </svg>
           </button>
 
-          <Link to="/" className="font-display text-3xl font-semibold tracking-[0.2em] sm:text-4xl">FTD</Link>
+          <Link to="/" aria-label="FD Scents home"><Logo /></Link>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-3">
             <Link to="/cart" className="relative p-1.5" aria-label={`Cart, ${count} items`}>
@@ -223,7 +224,7 @@ export default function Navbar() {
         <div className="absolute inset-0 bg-ink/50" onClick={() => setMobile(false)} />
         <aside className="slide-in absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-mist shadow-2xl">
           <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">
-            <Link to="/" className="font-display text-3xl tracking-wider">FTD</Link>
+            <Link to="/" aria-label="FD Scents home"><Logo align="left" /></Link>
             <button onClick={() => setMobile(false)} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 hover:bg-ink/10">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>

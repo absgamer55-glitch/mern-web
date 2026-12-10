@@ -79,7 +79,7 @@ function normalizePhone(raw) {
   return d;
 }
 
-const refFor = (order) => `FTD-${String(order._id).slice(-6).toUpperCase()}`;
+const refFor = (order) => `FDS-${String(order._id).slice(-6).toUpperCase()}`;
 const humanize = (code) => (code ? code.charAt(0) + code.slice(1).toLowerCase().replace(/_/g, ' ') : '');
 const statusCode = (s) => {
   const v = s?.status;

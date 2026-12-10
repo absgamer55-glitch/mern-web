@@ -19,7 +19,7 @@ const Arrow = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" 
 export const DEFAULT_TILES = [
   { _id: 'd1', tone: 'dark', eyebrow: 'Easy checkout', title: 'Order now, *pay on delivery*', subtitle: 'Pay when your parcel reaches your door.', cta: 'Start shopping', link: '/shop' },
   { _id: 'd2', tone: 'gold', eyebrow: 'Need help choosing?', title: 'Not sure which scent is *yours?*', subtitle: 'Tell customer care what you usually wear.', cta: 'Ask customer care', link: '/support' },
-  { _id: 'd3', tone: 'plum', eyebrow: 'Gifting', title: 'A bottle they will *remember*', subtitle: 'Browse small-batch fragrances made by hand.', cta: 'Browse the collection', link: '/shop' },
+  { _id: 'd3', tone: 'plum', eyebrow: 'Gifting', title: 'A bottle they will *remember*', subtitle: 'Browse the full collection of luxury fragrances.', cta: 'Browse the collection', link: '/shop' },
 ];
 
 function Tile({ b }) {

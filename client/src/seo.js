@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 
 export const SITE = {
-  name: 'FTD',
-  title: 'FTD | Small-batch perfumes, made by hand',
+  name: 'FD Scents',
+  title: 'FD Scents | Luxury Perfumes in Pakistan',
   description:
-    'Small-batch perfumes made with honest ingredients and filled by hand. Shop woody, floral, citrus, amber and fresh scents from FTD. Pay on delivery.',
+    'Shop luxury perfumes from FD Scents: woody, floral, citrus, amber and fresh fragrances delivered across Pakistan. Pay on delivery.',
 };
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';

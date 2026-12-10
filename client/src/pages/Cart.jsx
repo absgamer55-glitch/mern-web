@@ -9,7 +9,7 @@ import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 export default function Cart() {
-  useSeo({ title: 'Your cart | FTD', noindex: true });
+  useSeo({ title: 'Your cart | FD Scents', noindex: true });
   const { items, loading, setQty, remove, clear, total } = useCart();
   const { user, loading: authLoading } = useAuth();
   const nav = useNavigate();

@@ -75,7 +75,7 @@ function TrackingEditor({ order, onSave }) {
 }
 
 export default function Admin() {
-  useSeo({ title: 'Admin | FTD', noindex: true });
+  useSeo({ title: 'Admin | FD Scents', noindex: true });
   const [tab, setTab] = useState('products');
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -209,7 +209,6 @@ export default function Admin() {
               <div><label className="label">Weight (grams, packed)</label><input type="number" min="1" className="field" value={form.weight} onChange={set('weight')} required /></div>
               <div><label className="label">Stock</label><input type="number" min="0" className="field" value={form.stock} onChange={set('stock')} /></div>
               <div><label className="label">Liquid colour</label><input type="color" className="field !p-1 h-12" value={form.color} onChange={set('color')} /></div>
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.featured} onChange={set('featured')} /> Show on home page</label>
             </section>
 
             <section>

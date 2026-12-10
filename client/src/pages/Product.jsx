@@ -59,7 +59,7 @@ export default function Product() {
 
   useEffect(() => { setActive(0); setQty(1); api(`/products/${id}`).then(setP).catch((e) => setError(e.message)); }, [id]);
 
-  useSeo(p ? productSeo(p) : { title: 'Perfume | FTD', noindex: true });
+  useSeo(p ? productSeo(p) : { title: 'Perfume | FD Scents', noindex: true });
 
   if (error) return <p className="p-16 text-center">{error}. <Link to="/shop" className="underline">Back to shop</Link></p>;
   if (!p) return <p className="p-16 text-center text-ink/60">Loading…</p>;

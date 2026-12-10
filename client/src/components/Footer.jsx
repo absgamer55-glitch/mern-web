@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import Logo from './Logo.jsx';
 
 const Icon = ({ children }) => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -7,7 +8,7 @@ const Icon = ({ children }) => (
 const perks = [
   { title: 'Pay on delivery', text: 'Pay when your order arrives at your door.',
     icon: <><path d="M2 6h11v9H2z" /><path d="M13 9h4l3 3v3h-7z" /><circle cx="6" cy="17" r="1.8" /><circle cx="16.5" cy="17" r="1.8" /></> },
-  { title: 'Hand filled bottles', text: 'Small batches filled one bottle at a time.',
+  { title: 'Carefully packed', text: 'Every bottle is wrapped well before it ships.',
     icon: <><path d="M12 3l8 4v10l-8 4-8-4V7z" /><path d="M4 7l8 4 8-4M12 11v10" /></> },
   { title: 'Track every order', text: 'See each step from confirmed to delivered.',
     icon: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></> },
@@ -51,8 +52,8 @@ export default function Footer() {
 
         <div className="relative mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="col-span-2 lg:col-span-1">
-            <div className="font-display text-5xl font-semibold tracking-[0.2em]">FTD</div>
-            <p className="mt-4 max-w-xs text-mist/80">Small-batch perfumes made from a short list of honest ingredients.</p>
+            <Logo light align="left" size="lg" />
+            <p className="mt-4 max-w-xs text-mist/80">Luxury perfumes for every mood, delivered across Pakistan.</p>
           </div>
           <div>
             <h4 className="font-display text-xl">Shop</h4>
@@ -88,7 +89,7 @@ export default function Footer() {
                 </a>
               ))}
             </div>
-            <span className="text-xs text-mist/50">© {new Date().getFullYear()} FTD. All rights reserved.</span>
+            <span className="text-xs text-mist/50">© {new Date().getFullYear()} FD Scents. All rights reserved.</span>
           </div>
         </div>
       </div>

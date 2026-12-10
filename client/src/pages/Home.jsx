@@ -16,29 +16,20 @@ const defaultSlides = [
     tone: 'cream', dark: false, color: '#D9A03B',
     bg: 'bg-gradient-to-br from-[#FBEFE4] via-[#F5DFCB] to-[#E9C9A8]',
     eyebrow: 'Luxury fragrances',
-    title: <>Scent, poured <em>slowly.</em></>,
-    text: 'Small-batch perfumes made from a short list of honest ingredients. Each bottle is filled by hand.',
+    title: <>Wear something <em>unforgettable.</em></>,
+    text: 'Woody, floral, citrus, amber and fresh perfumes, delivered to your door. Pay when it arrives.',
     primary: { to: '/shop', label: 'Shop fragrances', icon: 'arrow' },
     secondary: { to: '/shop?family=Woody', label: 'Explore woody', light: true },
   },
   {
     tone: 'plum', dark: true, color: '#C98F86',
     bg: 'bg-gradient-to-br from-[#240A28] via-[#5A1D60] to-[#C58BCB]',
-    eyebrow: 'FTD experience',
+    eyebrow: 'Personal guidance',
     title: <>Not sure which scent is <em>yours?</em></>,
     text: "Tell us what you usually wear and we'll point you to a bottle.",
     primary: { to: '/support', label: 'Ask customer care', icon: 'chat' },
     secondary: { to: '/shop', label: 'Shop all' },
     emColor: '[&_em]:!text-[#E7B4EC]',
-  },
-  {
-    tone: 'dark', dark: true, color: '#E0B35A',
-    bg: 'bg-gradient-to-br from-[#14100F] via-[#2B1E15] to-[#5C4025]',
-    eyebrow: 'Small batch',
-    title: <>Made by hand, <em>bottle by bottle.</em></>,
-    text: 'A short list of honest ingredients and nothing hurried.',
-    primary: { to: '/shop', label: 'See the collection', icon: 'arrow' },
-    emColor: '[&_em]:!text-gold',
   },
 ];
 
@@ -50,7 +41,7 @@ const Chevron = ({ dir }) => <svg width="16" height="16" viewBox="0 0 24 24" fil
 function Scene({ tone, color }) {
   const smoke = tone === 'cream' || tone === 'gold' ? '#2A2220' : tone === 'plum' ? '#F0C4F4' : '#E0B35A';
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[17rem] sm:max-w-[24rem] md:max-w-[30rem]">
+    <div className="relative mx-auto aspect-square w-full max-w-[15rem] sm:max-w-[20rem] md:max-w-[24rem]">
       <svg viewBox="0 0 600 600" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <filter id={`blur-${tone}`}><feGaussianBlur stdDeviation="9" /></filter>
@@ -106,10 +97,10 @@ function Hero({ slides }) {
         {s.image && (
           <img src={s.image} alt="" className="hidden object-cover md:absolute md:inset-y-0 md:right-0 md:block md:h-full md:w-[55%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
         )}
-        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-6 pb-10 pt-10 md:min-h-[34rem] md:grid-cols-2 md:px-10 md:py-16">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-6 pb-8 pt-8 md:min-h-[26rem] md:grid-cols-2 md:px-10 md:py-10">
           <div key={`t${i}`} className={`fade-in ${s.dark ? 'text-white' : 'text-ink'}`}>
             <Eyebrow className="max-w-sm">{s.eyebrow}</Eyebrow>
-            <h1 className={`mt-5 font-display text-[2.6rem] leading-[1.02] sm:text-6xl md:text-7xl ${s.emColor || ''}`}>{s.title}</h1>
+            <h1 className={`mt-5 font-display text-[2.3rem] leading-[1.05] sm:text-5xl md:text-6xl ${s.emColor || ''}`}>{s.title}</h1>
             {s.text && <p className={`mt-5 max-w-md text-base sm:text-lg ${s.dark ? 'text-white/85' : 'text-ink/70'}`}>{s.text}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               <SmartLink to={s.primary.to} className={primary}>
@@ -117,7 +108,7 @@ function Hero({ slides }) {
               </SmartLink>
               {s.secondary && <SmartLink to={s.secondary.to} className={secondary}>{s.secondary.label}<Chevron dir="r" /></SmartLink>}
             </div>
-            <div className="mt-9 flex flex-wrap items-center gap-3 sm:gap-5">
+            <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-5">
               <span className="font-display text-xl">{pad(idx + 1)} <span className="opacity-50">— {pad(slides.length)}</span></span>
               <span className={`relative block h-0.5 w-14 overflow-hidden rounded-full sm:w-28 ${s.dark ? 'bg-white/25' : 'bg-ink/15'}`}>
                 <span className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 ${s.dark ? 'bg-white' : 'bg-ink'}`} style={{ width: `${((idx + 1) / slides.length) * 100}%` }} />
@@ -139,14 +130,14 @@ function Hero({ slides }) {
 
 const perks = [
   { title: 'Pay on delivery', text: 'Pay when it reaches your door.', icon: <><path d="M2 6h11v9H2z" /><path d="M13 9h4l3 3v3h-7z" /><circle cx="6" cy="17" r="1.8" /><circle cx="16.5" cy="17" r="1.8" /></> },
-  { title: 'Hand filled', text: 'One bottle at a time.', icon: <><path d="M12 3l8 4v10l-8 4-8-4V7z" /><path d="M4 7l8 4 8-4M12 11v10" /></> },
+  { title: 'Carefully packed', text: 'Safe, secure wrapping.', icon: <><path d="M12 3l8 4v10l-8 4-8-4V7z" /><path d="M4 7l8 4 8-4M12 11v10" /></> },
   { title: 'Track every order', text: 'From confirmed to delivered.', icon: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></> },
   { title: 'Real support', text: 'Replies inside your ticket.', icon: <><path d="M4 14v-2a8 8 0 0116 0v2" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></> },
 ];
 
 function TrustBar() {
   return (
-    <section className="mx-auto max-w-7xl px-3 pt-4 sm:px-5 sm:pt-6" aria-label="Why shop with FTD">
+    <section className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-4" aria-label="Why shop with FD Scents">
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         {perks.map((p) => (
           <div key={p.title} className="flex items-center gap-3 rounded-2xl border border-ink/5 bg-white/80 px-3 py-3 shadow-sm sm:px-4">
@@ -192,7 +183,7 @@ function SectionHead({ eyebrow, children, to, cta = 'See all' }) {
     <>
       <Eyebrow className="text-ink">{eyebrow}</Eyebrow>
       <div className="mt-3 flex items-end justify-between gap-4">
-        <h2 className="font-display text-3xl sm:text-4xl md:text-5xl">{children}</h2>
+        <h2 className="font-display text-2xl sm:text-3xl md:text-4xl">{children}</h2>
         {to && <Link to={to} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-4 py-2 text-sm font-medium transition hover:bg-white">{cta} <Arrow /></Link>}
       </div>
     </>
@@ -210,8 +201,7 @@ export default function Home() {
     api('/products').then(setAll).catch(() => {});
     api('/products/reviews/latest').then(setReviews).catch(() => {});
   }, []);
-  const featured = (all.filter((p) => p.featured).length ? all.filter((p) => p.featured) : all).slice(0, 3);
-  const deals = all.filter((p) => p.oldPrice > p.price && p.stock > 0).slice(0, 4);
+  const deals = all.filter((p) => p.oldPrice > p.price && p.stock > 0).slice(0, 6);
 
   return (
     <>
@@ -219,43 +209,36 @@ export default function Home() {
       <TrustBar />
       <OfferTiles banners={tiles} />
 
-      {deals.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 pt-14 sm:px-5 sm:pt-20">
-          <SectionHead eyebrow="On sale now" to="/shop">Special <em>prices</em></SectionHead>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-4">
-            {deals.map((p) => <ProductCard key={p._id} p={p} />)}
-          </div>
-        </section>
-      )}
-
-      <section className="mx-auto max-w-7xl px-3 pt-14 sm:px-5 sm:pt-20">
-        <SectionHead eyebrow="Our favorites" to="/shop">Most <em>loved</em></SectionHead>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6 lg:grid-cols-3">
-          {featured.map((p) => <ProductCard key={p._id} p={p} />)}
-        </div>
-        {!featured.length && <p className="mt-8 text-ink/60">No fragrances yet. Add some from the admin panel.</p>}
-      </section>
-
-      <section className="mx-auto max-w-7xl px-3 pt-14 sm:px-5 sm:pt-20">
-        <Eyebrow className="text-ink">By family</Eyebrow>
-        <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl">Find your <em>family</em></h2>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+      <section className="mx-auto max-w-7xl px-3 pt-10 sm:px-5 sm:pt-14">
+        <SectionHead eyebrow="Shop by scent" to="/shop" cta="All fragrances">Find your <em>family</em></SectionHead>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {families.map((f) => (
-            <Link key={f.name} to={`/shop?family=${f.name}`} className={`group relative overflow-hidden rounded-3xl border border-ink/5 bg-gradient-to-br ${f.tint} to-white p-4 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6`}>
-              <span className="mb-6 block h-10 w-10 rounded-full shadow-inner transition duration-300 group-hover:scale-110" style={{ background: `radial-gradient(circle at 30% 30%, #fff8, ${f.dot})` }} />
-              <div className="font-display text-2xl">{f.name}</div>
-              <div className="mt-1 text-sm text-ink/60">{f.note}</div>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold opacity-0 transition group-hover:opacity-100">Shop {f.name.toLowerCase()} <Arrow /></span>
+            <Link key={f.name} to={`/shop?family=${f.name}`} className={`group flex items-center gap-3 rounded-2xl border border-ink/5 bg-gradient-to-br ${f.tint} to-white p-4 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift last:col-span-2 sm:last:col-span-1`}>
+              <span className="h-9 w-9 shrink-0 rounded-full shadow-inner transition duration-300 group-hover:scale-110" style={{ background: `radial-gradient(circle at 30% 30%, #fff8, ${f.dot})` }} />
+              <span className="min-w-0">
+                <span className="block font-display text-xl leading-tight">{f.name}</span>
+                <span className="block truncate text-xs text-ink/60">{f.note}</span>
+              </span>
             </Link>
           ))}
         </div>
       </section>
 
+      {deals.length > 0 && (
+        <section className="mx-auto max-w-7xl px-3 pt-10 sm:px-5 sm:pt-14">
+          <SectionHead eyebrow="On sale now" to="/shop">Special <em>prices</em></SectionHead>
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-5">
+            {deals.map((p) => <ProductCard key={p._id} p={p} wide />)}
+          </div>
+        </section>
+      )}
+
+
       {reviews.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 pt-14 sm:px-5 sm:pt-20">
+        <section className="mx-auto max-w-7xl px-3 pt-10 sm:px-5 sm:pt-14">
           <Eyebrow className="text-ink">Reviews</Eyebrow>
-          <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl">Loved by <em>customers</em></h2>
-          <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl">Loved by <em>customers</em></h2>
+          <div className="mt-5 grid gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {reviews.slice(0, 3).map((r) => (
               <Link key={r._id} to={`/product/${r.product._id}`} className="card flex flex-col p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift">
                 <Stars value={r.rating} size={18} />
@@ -267,22 +250,6 @@ export default function Home() {
           </div>
         </section>
       )}
-
-      <section className="mx-auto max-w-7xl px-3 pt-14 sm:px-5 sm:pt-20">
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#240A28] via-[#3B1140] to-[#14100F] px-6 py-12 text-center text-white shadow-lift sm:rounded-[2.75rem] sm:py-16">
-          <span aria-hidden="true" className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-[#C58BCB]/25 blur-3xl" />
-          <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 -right-10 h-72 w-72 rounded-full bg-gold/25 blur-3xl" />
-          <div className="relative">
-            <Eyebrow className="justify-center">Find your signature</Eyebrow>
-            <h2 className="mx-auto mt-4 max-w-2xl font-display text-3xl sm:text-5xl [&_em]:!text-gold">A scent that feels like <em>you.</em></h2>
-            <p className="mx-auto mt-4 max-w-md text-white/75">Browse the collection, or ask customer care to help you choose.</p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/shop" className="btn bg-white text-ink hover:bg-gold">Shop fragrances <Arrow /></Link>
-              <Link to="/support" className="btn border border-white/40 text-white hover:bg-white/10">Ask customer care</Link>
-            </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

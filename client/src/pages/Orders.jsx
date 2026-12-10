@@ -57,7 +57,7 @@ function TrackingInfo({ o }) {
 }
 
 export default function Orders() {
-  useSeo({ title: 'Your orders | FTD', noindex: true });
+  useSeo({ title: 'Your orders | FD Scents', noindex: true });
   const [orders, setOrders] = useState([]);
   const [state, setState] = useState('loading');
   const [note, setNote] = useState('');

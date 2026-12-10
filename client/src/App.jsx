@@ -31,7 +31,7 @@ function ScrollToTop() {
 }
 
 function NotFound() {
-  useSeo({ title: 'Page not found | FTD', noindex: true });
+  useSeo({ title: 'Page not found | FD Scents', noindex: true });
   return <p className="p-16 text-center">Page not found.</p>;
 }
 
