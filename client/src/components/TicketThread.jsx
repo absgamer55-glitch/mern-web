@@ -18,7 +18,7 @@ export default function TicketThread({ t, isAdmin, onReply, onStatus }) {
   };
 
   return (
-    <div className="border border-ink/15 p-5 text-sm">
+    <div className="rounded-3xl border border-ink/10 bg-white p-5 shadow-sm text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-display text-xl">{t.subject}</h3>

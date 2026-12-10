@@ -2,29 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
-html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+html { overflow-x: hidden; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 
 body {
   @apply text-ink font-sans antialiased;
   background:
-    radial-gradient(900px 520px at 100% 0%, #FFF4E8 0%, transparent 70%),
-    radial-gradient(700px 520px at 0% 55%, #F2DAC6 0%, transparent 70%),
-    #F7E9DD;
+    radial-gradient(1100px 600px at 100% -10%, #F6E7DF 0%, transparent 65%),
+    radial-gradient(900px 600px at -10% 40%, #F3EBDD 0%, transparent 65%),
+    #FAF7F2;
   overflow-x: clip;
 }
-::selection { background: #14100F; color: #F7E9DD; }
+::selection { background: #14100F; color: #FAF7F2; }
 
+h1, h2, h3 { letter-spacing: -0.02em; }
 h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; @apply text-resin; }
 
 @layer components {
   /* Grids default to one column that can shrink, so wide content (photos, long words) can't stretch the page on phones. */
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resin disabled:opacity-50; }
-  .btn-dark { @apply btn bg-ink text-white shadow-[0_12px_28px_-10px_rgba(150,100,40,.6)] hover:bg-resin; }
-  .btn-line { @apply btn border border-ink/30 hover:border-ink; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-resin disabled:opacity-50 enabled:hover:-translate-y-0.5 enabled:active:translate-y-0; }
+  .btn-dark { @apply btn bg-ink text-white shadow-[0_14px_30px_-12px_rgba(20,16,15,.7)] hover:bg-plum; }
+  .btn-line { @apply btn border border-ink/15 bg-white/70 backdrop-blur hover:border-ink/40 hover:bg-white; }
+  .btn-gold { @apply btn bg-gradient-to-r from-[#D9A03B] to-[#B8791F] text-white shadow-[0_14px_30px_-12px_rgba(184,121,31,.8)]; }
   /* 16px on phones: iPhones zoom the whole page in when you tap a smaller input and never zoom back out. */
-  .field { @apply w-full rounded-xl border border-ink/15 bg-white/60 px-4 py-3 text-base outline-none sm:text-sm focus:border-resin focus:ring-1 focus:ring-resin; }
-  .label { @apply mb-1 block text-sm font-medium; }
+  .field { @apply w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 text-base shadow-sm outline-none transition sm:text-sm focus:border-resin focus:ring-2 focus:ring-gold/30; }
+  .label { @apply mb-1.5 block text-sm font-semibold; }
+  .card { @apply rounded-3xl border border-ink/5 bg-white shadow-[0_8px_30px_-14px_rgba(20,16,15,.22)]; }
+}
+
+@layer utilities {
+  .shadow-soft { box-shadow: 0 8px 30px -14px rgba(20,16,15,.22); }
+  .shadow-lift { box-shadow: 0 28px 50px -22px rgba(20,16,15,.38); }
 }
 
 @keyframes fill { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -33,4 +41,6 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; @apply text-resin; }
 .fade-in { animation: fadeIn .8s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes slideIn { from { transform: translateX(-100%); } to { transform: none; } }
 .slide-in { animation: slideIn .28s cubic-bezier(.2,.7,.2,1) both; }
-@media (prefers-reduced-motion: reduce) { .liquid-rise, .fade-in, .slide-in { animation: none; } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.floaty { animation: floaty 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .liquid-rise, .fade-in, .slide-in, .floaty { animation: none; } html { scroll-behavior: auto; } }

@@ -4,6 +4,7 @@
 const BASE = (process.env.INSTAWORLD_API_URL || 'https://one-be.instaworld.pk/merchant-api/v2').replace(/\/+$/, '');
 const configured = () => !!process.env.INSTAWORLD_API_KEY;
 
+
 // An error we want the admin to read as-is (bad city, prepaid order, ...).
 function userError(message) { const e = new Error(message); e.userError = true; return e; }
 
@@ -87,7 +88,8 @@ const statusCode = (s) => {
 const courierName = (s) => (typeof s?.courier === 'string' ? s.courier : s?.courier?.name || s?.courier?.title || '');
 
 // ---------- booking ----------
-async function createShipment(order, customerEmail) {
+// itemKgs: the weight in kg of ONE bottle for each order line (same order as order.items). Insta World requires `kg` on every item.
+async function createShipment(order, customerEmail, itemKgs = []) {
   const method = order.paymentMethod || 'cod';
   if (method !== 'cod' || order.paymentStatus === 'paid') {
     throw userError('This order is already paid online. Insta World\'s payment type for prepaid orders is not set up yet, so book it in the Insta World portal.');
@@ -110,7 +112,7 @@ async function createShipment(order, customerEmail) {
       address: order.shipping?.address,
       city,
     },
-    items: order.items.map((i) => ({ name: i.name, quantity: i.qty, price: i.price })),
+    items: order.items.map((i, n) => ({ name: i.name, quantity: i.qty, price: i.price, kg: itemKgs[n] > 0 ? itemKgs[n] : 0.3 })),
     open_parcel_feature: false,
   };
   // Same key + same order = never a duplicate booking. A new key is used after a cancelled shipment.

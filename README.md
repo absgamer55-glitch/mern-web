@@ -101,3 +101,21 @@ the City field suggests the cities Insta World delivers to. The key stays on the
 - **Photos:** each product photo also has a normal address, `/api/products/ID/image/0`, so Google can show it.
 - **After deploying:** add your site in Google Search Console, submit `https://YOUR-DOMAIN/sitemap.xml`
   and use "Request indexing" on the home page.
+
+## Parcel weight (Insta World)
+
+Every fragrance has a **Weight (grams, packed)** field in Admin > Products (default 300 g). When an order is placed the weight
+is saved on each order line, and "Book with Insta World" sends it as `kg` (kilograms of one bottle) on every item,
+which is what Insta World's API requires.
+
+## Banners and offers
+
+Admin > **Banners & offers** adds:
+- a **top strip** (rotates with "Pay on delivery on every order"),
+- **big slides** at the start of the home slider,
+- **offer tiles** under the home slider.
+
+Each one can have a button link, a colour, an optional photo and an end date (it hides itself after that).
+Put stars around words in a title to show them in italics, like `Winter sale *30% off*`.
+Setting an **Old price** on a fragrance shows a sale badge (-X%) and a crossed-out price in the shop.
+

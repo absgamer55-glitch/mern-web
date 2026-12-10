@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
 const Icon = ({ children }) => (
-  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 
 const perks = [
@@ -26,20 +26,20 @@ const families = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
 
 export default function Footer() {
   return (
-    <footer className="mt-24">
-      <section className="bg-gradient-to-b from-[#FBEADF] to-[#F2D9C6]">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-y-8 px-3 py-10 sm:px-5 sm:py-12 lg:grid-cols-4 lg:divide-x lg:divide-ink/15">
+    <footer className="mt-16 sm:mt-20">
+      <section className="mx-auto max-w-7xl px-3 sm:px-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {perks.map((p) => (
-            <div key={p.title} className="flex flex-col items-center px-3 text-center sm:px-6">
-              <Icon>{p.icon}</Icon>
-              <h3 className="mt-3 font-display text-xl">{p.title}</h3>
-              <p className="mt-1 max-w-[16rem] text-sm text-ink/70">{p.text}</p>
+            <div key={p.title} className="card flex flex-col items-start p-5 sm:p-6">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-glass text-resin"><Icon>{p.icon}</Icon></span>
+              <h3 className="mt-4 font-display text-lg sm:text-xl">{p.title}</h3>
+              <p className="mt-1 text-sm text-ink/65">{p.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#241127] via-[#1B0F1C] to-[#120A12] text-mist">
+      <div className="relative mt-12 overflow-hidden rounded-t-[2rem] bg-gradient-to-br from-[#241127] via-[#1B0F1C] to-[#120A12] text-mist sm:mt-16 sm:rounded-t-[3rem]">
         <svg className="pointer-events-none absolute -bottom-10 -right-10 h-44 w-44 opacity-40 sm:h-80 sm:w-80 sm:opacity-60" viewBox="-100 -100 200 200" aria-hidden="true">
           <defs>
             <linearGradient id="petal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B35FB0" /><stop offset="1" stopColor="#4A1650" /></linearGradient>
@@ -51,7 +51,7 @@ export default function Footer() {
 
         <div className="relative mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="col-span-2 lg:col-span-1">
-            <div className="font-display text-5xl tracking-wider">FTD</div>
+            <div className="font-display text-5xl font-semibold tracking-[0.2em]">FTD</div>
             <p className="mt-4 max-w-xs text-mist/80">Small-batch perfumes made from a short list of honest ingredients.</p>
           </div>
           <div>

@@ -6,6 +6,8 @@ import { useProducts } from '../useProducts.js';
 import { searchProducts } from '../search.js';
 import { money, firstImage } from '../api.js';
 import Bottle from './Bottle.jsx';
+import { SmartLink } from './Offers.jsx';
+import { useBanners } from '../banners.js';
 
 const Truck = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -47,6 +49,17 @@ export default function Navbar() {
   const top = found ? found.items.slice(0, 6) : [];
   const dropRef = useRef(null);
 
+  // Top strip: "Pay on delivery" first, then any offers from Admin > Banners, one at a time.
+  const strips = useBanners().filter((b) => b.placement === 'strip');
+  const [stripI, setStripI] = useState(0);
+  const stripCount = strips.length + 1;
+  useEffect(() => {
+    if (stripCount < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setStripI((c) => (c + 1) % stripCount), 4500);
+    return () => clearInterval(t);
+  }, [stripCount]);
+  const strip = stripI % stripCount === 0 ? null : strips[(stripI % stripCount) - 1];
+
   useEffect(() => { setMobile(false); setDrop(false); setSearch(false); }, [pathname]);
   useEffect(() => {
     const close = (e) => { if (dropRef.current && !dropRef.current.contains(e.target)) setDrop(false); };
@@ -70,7 +83,7 @@ export default function Navbar() {
   }, [mobile]);
 
   const link = ({ isActive }) =>
-    `border-b-2 py-1 text-[15px] transition ${isActive ? 'border-ink font-medium' : 'border-transparent hover:border-ink/40'}`;
+    `rounded-full px-4 py-2 text-[15px] font-medium transition ${isActive ? 'bg-ink text-white' : 'text-ink/75 hover:bg-ink/5 hover:text-ink'}`;
   const signOut = () => { logout(); setMobile(false); nav('/'); };
   const doSearch = (e) => {
     e.preventDefault();
@@ -97,19 +110,26 @@ export default function Navbar() {
   return (
     <>
     <header className="sticky top-0 z-30">
-      <div className="flex items-center justify-center gap-3 bg-[#0E0B0A] px-5 py-2.5 text-sm text-white">
-        <Truck /> Pay on delivery on every order
+      <div className="flex min-h-10 items-center justify-center gap-3 bg-gradient-to-r from-[#14100F] via-[#34123A] to-[#14100F] px-5 py-2.5 text-center text-xs text-white sm:text-sm" aria-live="polite">
+        {strip ? (
+          <>
+            <span><b className="font-medium">{strip.title}</b>{strip.subtitle ? <span className="opacity-75"> — {strip.subtitle}</span> : null}</span>
+            {strip.link && <SmartLink to={strip.link} className="whitespace-nowrap underline underline-offset-4 hover:text-gold">{strip.cta || 'Shop now'}</SmartLink>}
+          </>
+        ) : (
+          <><Truck /> Pay on delivery on every order</>
+        )}
       </div>
-      <div className="border-b border-ink/10 bg-mist/90 backdrop-blur">
+      <div className="border-b border-ink/5 bg-white/80 shadow-[0_8px_30px_-20px_rgba(20,16,15,.35)] backdrop-blur-xl">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 py-3 sm:px-5 sm:py-4">
-          <nav className="hidden items-center gap-8 md:flex">{links}</nav>
+          <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <button className="justify-self-start p-1 md:hidden" onClick={() => setMobile(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={mobile}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M4 7h16M4 12h16M4 17h10" />
             </svg>
           </button>
 
-          <Link to="/" className="font-display text-3xl tracking-wider sm:text-4xl">FTD</Link>
+          <Link to="/" className="font-display text-3xl font-semibold tracking-[0.2em] sm:text-4xl">FTD</Link>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-3">
             <Link to="/cart" className="relative p-1.5" aria-label={`Cart, ${count} items`}>
@@ -117,7 +137,7 @@ export default function Navbar() {
                 <path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V6a3 3 0 016 0v2" />
               </svg>
               {count > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[11px] font-medium text-white">{count}</span>
+                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-bold text-ink">{count}</span>
               )}
             </Link>
             <button onClick={() => setSearch((s) => !s)} aria-label="Search" aria-expanded={search}
@@ -133,7 +153,7 @@ export default function Navbar() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
                 </button>
                 {drop && (
-                  <div className="absolute right-0 mt-3 w-52 overflow-hidden rounded-2xl border border-ink/10 bg-mist py-2 text-sm shadow-xl" role="menu">
+                  <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-ink/5 bg-white py-2 text-sm shadow-lift" role="menu">
                     <Link to="/profile" className="block px-4 py-2 hover:bg-white/60">My profile</Link>
                     <Link to="/orders" className="block px-4 py-2 hover:bg-white/60">My orders</Link>
                     <Link to="/support" className="block px-4 py-2 hover:bg-white/60">Customer care</Link>

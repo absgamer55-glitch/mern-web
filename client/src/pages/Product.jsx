@@ -75,11 +75,11 @@ export default function Product() {
 
   return (
     <>
-      <div className="mx-auto grid max-w-6xl gap-8 px-5 py-8 md:grid-cols-2 md:gap-12 md:py-12">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-5 md:grid-cols-2 md:gap-12 md:py-12">
         <div>
           <button
             type="button" onClick={() => imgs.length && setZoom(true)} style={tint} disabled={!imgs.length}
-            className="relative block w-full overflow-hidden rounded-3xl bg-glass/60" aria-label={imgs.length ? 'Zoom photo' : undefined}
+            className="relative block w-full overflow-hidden rounded-[2rem] bg-glass/60 shadow-soft" aria-label={imgs.length ? 'Zoom photo' : undefined}
           >
             {imgs.length ? (
               <>
@@ -102,8 +102,8 @@ export default function Product() {
           )}
         </div>
 
-        <div>
-          <p className="text-sm text-ink/60">{p.family} · {p.size} ml</p>
+        <div className="card self-start p-6 sm:p-8">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ink/50">{p.family} · {p.size} ml</p>
           <h1 className="mt-1 font-display text-3xl md:text-4xl">{p.name}</h1>
           {rating && rating.count > 0 && (
             <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm">
@@ -111,10 +111,10 @@ export default function Product() {
               <span>{rating.avg.toFixed(1)} · {rating.count} review{rating.count === 1 ? '' : 's'}</span>
             </a>
           )}
-          <p className="mt-3 text-xl text-resin">{money(p.price)}</p>
+          <p className="mt-3 text-2xl font-semibold text-resin">{money(p.price)}{p.oldPrice > p.price && <> <s className="text-base text-ink/40">{money(p.oldPrice)}</s> <span className="ml-1 rounded-full bg-ink px-2.5 py-1 align-middle text-xs font-medium text-white">Save {Math.round((1 - p.price / p.oldPrice) * 100)}%</span></>}</p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <div className="flex items-center rounded-full border border-ink/25">
+            <div className="flex items-center rounded-full border border-ink/15 bg-white shadow-sm">
               <button className="px-4 py-2" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Fewer">−</button>
               <span className="w-8 text-center">{qty}</span>
               <button className="px-4 py-2" onClick={() => setQty((q) => Math.min(p.stock || 1, q + 1))} aria-label="More">+</button>
@@ -130,7 +130,7 @@ export default function Product() {
           </div>
           {cartMsg && <p className="mt-3 text-sm text-red-700" role="alert">{cartMsg}</p>}
           {!soldOut && p.stock < 6 && <p className="mt-3 text-sm text-resin">Only {p.stock} left.</p>}
-          <p className="mt-6 text-sm text-ink/60">Pay on delivery, Easypaisa or JazzCash at checkout.</p>
+          <p className="mt-6 rounded-2xl bg-glass/60 px-4 py-3 text-sm text-ink/70">Pay on delivery, Easypaisa or JazzCash at checkout.</p>
         </div>
       </div>
 
@@ -147,7 +147,7 @@ export default function Product() {
             {notes.length > 0 && (
               <div>
                 <h2 className="font-display text-2xl">The <em>notes</em></h2>
-                <div className="mt-4 divide-y divide-ink/10 rounded-3xl bg-white/45 px-5">
+                <div className="mt-4 divide-y divide-ink/10 rounded-3xl bg-white shadow-sm px-5">
                   {notes.map(([label, tag, v]) => (
                     <div key={label} className="py-4">
                       <div className="flex items-baseline justify-between gap-3">

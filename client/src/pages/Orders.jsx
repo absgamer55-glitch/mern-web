@@ -105,7 +105,7 @@ export default function Orders() {
       {note && <p className="mt-6 rounded-xl bg-glass px-4 py-3 text-sm" role="status">{note}</p>}
       <div className="mt-8 space-y-5">
         {orders.map((o) => (
-          <article key={o._id} className="border border-ink/15 p-5 text-sm">
+          <article key={o._id} className="rounded-3xl border border-ink/10 bg-white p-5 shadow-sm text-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="font-display text-xl">Order {shortId(o._id)}</h2>

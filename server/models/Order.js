@@ -8,6 +8,7 @@ const orderSchema = new mongoose.Schema(
         name: String,
         price: Number,
         qty: Number,
+        weight: Number, // grams per bottle at the time of the order
       },
     ],
     total: { type: Number, required: true },

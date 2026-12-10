@@ -8,6 +8,23 @@ const safepay = require('../safepay');
 const { COURIERS } = require('../couriers');
 const iw = require('../instaworld');
 
+const DEFAULT_WEIGHT_G = 300; // used for old orders/products that have no weight saved
+
+// Weight in kg of ONE bottle for every order line (Insta World wants `kg` on each item).
+// Older orders have no weight on their lines, so use the product's current weight.
+async function itemWeightsKg(order) {
+  const out = [];
+  for (const it of order.items) {
+    let w = Number(it.weight);
+    if (!(w > 0)) {
+      const p = it.product ? await Product.findById(it.product).select('weight') : null;
+      w = p && p.weight > 0 ? p.weight : DEFAULT_WEIGHT_G;
+    }
+    out.push(Math.round(w) / 1000);
+  }
+  return out;
+}
+
 const clientUrl = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
 
 router.use('/cart', require('./cart')); // the signed-in customer's cart, stored in the database
@@ -43,7 +60,7 @@ router.post('/', protect, async (req, res, next) => {
       const qty = Math.max(1, parseInt(it.qty, 10) || 1);
       if (!p) return res.status(400).json({ message: 'A fragrance in your cart no longer exists' });
       if (p.stock < qty) return res.status(400).json({ message: `${p.name}: only ${p.stock} left` });
-      lines.push({ product: p._id, name: p.name, price: p.price, qty });
+      lines.push({ product: p._id, name: p.name, price: p.price, qty, weight: p.weight > 0 ? p.weight : DEFAULT_WEIGHT_G });
       total += p.price * qty;
     }
     for (const l of lines) await Product.findByIdAndUpdate(l.product, { $inc: { stock: -l.qty } });
@@ -175,7 +192,7 @@ router.post('/:id/book-instaworld', protect, adminOnly, async (req, res, next) =
     if (order.status === 'cancelled') return res.status(400).json({ message: 'This order was cancelled.' });
 
     let shipment;
-    try { shipment = await iw.createShipment(order, order.user?.email); } catch (e) { return iwFail(res, e); }
+    try { shipment = await iw.createShipment(order, order.user?.email, await itemWeightsKg(order)); } catch (e) { return iwFail(res, e); }
     const tn = shipment?.tracking_number;
     if (!tn) return res.status(502).json({ message: 'Insta World did not return a tracking number, so nothing was saved. Try again.' });
 

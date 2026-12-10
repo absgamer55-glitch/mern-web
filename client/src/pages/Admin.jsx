@@ -4,13 +4,14 @@ import { fileToDataUrl } from '../image.js';
 import { METHOD_LABEL, PAY_STATUS } from '../payments.js';
 import { COURIERS } from '../couriers.js';
 import TicketThread from '../components/TicketThread.jsx';
+import BannersAdmin from '../components/BannersAdmin.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
 const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
 const MAX_PHOTOS = 4;
-const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', size: 50, stock: 10, color: '#B8791F', image: '', images: [], featured: false };
+const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', oldPrice: '', size: 50, weight: 300, stock: 10, color: '#B8791F', image: '', images: [], featured: false };
 
 // Insta World: book, refresh, print the label, or cancel, straight from the order.
 function InstaWorldActions({ order, onChange, onMsg }) {
@@ -121,7 +122,7 @@ export default function Admin() {
 
   const save = async (e) => {
     e.preventDefault(); setMsg('');
-    const body = { ...form, image: '', price: Number(form.price), size: Number(form.size), stock: Number(form.stock) };
+    const body = { ...form, image: '', price: Number(form.price), oldPrice: Number(form.oldPrice) || 0, size: Number(form.size), weight: Number(form.weight) || 300, stock: Number(form.stock) };
     ['_id', '__v', 'createdAt', 'updatedAt'].forEach((k) => delete body[k]);
     try {
       await api(editing ? `/products/${editing}` : '/products', { method: editing ? 'PUT' : 'POST', body });
@@ -190,19 +191,22 @@ export default function Admin() {
         {tabBtn('products', `Products (${products.length})`)}
         {tabBtn('orders', `Orders (${orders.length})${awaiting ? ` · ${awaiting} to verify` : ''}`)}
         {tabBtn('tickets', `Tickets (${tickets.filter((t) => t.status !== 'closed').length} open)`)}
+        {tabBtn('banners', 'Banners & offers')}
       </div>
       {msg && <p className="mt-4 rounded-xl bg-glass px-4 py-3 text-sm" role="status">{msg}</p>}
 
       {tab === 'products' && (
         <>
-          <form onSubmit={save} className="mt-8 space-y-8 border border-ink/15 p-5 sm:p-6">
+          <form onSubmit={save} className="mt-8 space-y-8 rounded-3xl border border-ink/10 bg-white p-5 shadow-sm sm:p-6">
             <h2 className="font-display text-2xl">{editing ? 'Edit fragrance' : 'Add fragrance'}</h2>
 
             <section className="grid gap-4 md:grid-cols-3">
               <div><label className="label">Name</label><input className="field" value={form.name} onChange={set('name')} required /></div>
               <div><label className="label">Family</label><select className="field" value={form.family} onChange={set('family')}>{FAMILIES.map((f) => <option key={f}>{f}</option>)}</select></div>
               <div><label className="label">Price (Rs.)</label><input type="number" min="0" step="0.01" className="field" value={form.price} onChange={set('price')} required /></div>
+              <div><label className="label">Old price (Rs.) <span className="font-normal text-ink/50">optional</span></label><input type="number" min="0" step="0.01" className="field" value={form.oldPrice || ''} onChange={set('oldPrice')} placeholder="Shows a sale badge" /></div>
               <div><label className="label">Size (ml)</label><input type="number" min="1" className="field" value={form.size} onChange={set('size')} /></div>
+              <div><label className="label">Weight (grams, packed)</label><input type="number" min="1" className="field" value={form.weight} onChange={set('weight')} required /></div>
               <div><label className="label">Stock</label><input type="number" min="0" className="field" value={form.stock} onChange={set('stock')} /></div>
               <div><label className="label">Liquid colour</label><input type="color" className="field !p-1 h-12" value={form.color} onChange={set('color')} /></div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.featured} onChange={set('featured')} /> Show on home page</label>
@@ -293,7 +297,7 @@ export default function Admin() {
           </div>
           {!orders.length && <p className="text-ink/60">No orders yet.</p>}
           {orders.map((o) => (
-            <div key={o._id} className="border border-ink/15 p-5 text-sm">
+            <div key={o._id} className="rounded-3xl border border-ink/10 bg-white p-5 shadow-sm text-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div><b>{o.user?.name || 'Deleted user'}</b> · {o.user?.email} · {new Date(o.createdAt).toLocaleString()}</div>
                 <select value={o.status} onChange={(e) => setStatus(o._id, e.target.value)} className="field !w-40 capitalize" aria-label="Order status">
@@ -318,6 +322,7 @@ export default function Admin() {
           ))}
         </div>
       )}
+      {tab === 'banners' && <BannersAdmin onMsg={setMsg} />}
       {tab === 'tickets' && (
         <div className="mt-8 space-y-5">
           {!tickets.length && <p className="text-ink/60">No tickets yet.</p>}

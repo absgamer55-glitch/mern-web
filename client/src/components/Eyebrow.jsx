@@ -1,10 +1,9 @@
-// Small spaced label with a line on each side: —— OUR FAVORITES ——
+// Small spaced label with a gold dot: • OUR FAVORITES
 export default function Eyebrow({ children, className = '' }) {
   return (
-    <div className={`flex items-center gap-4 ${className}`}>
-      <span className="h-px w-6 bg-current opacity-40 sm:w-10" />
-      <span className="text-xs uppercase tracking-[0.25em] opacity-70 sm:tracking-[0.3em]">{children}</span>
-      <span className="h-px w-6 bg-current opacity-40 sm:w-10" />
+    <div className={`flex items-center gap-2.5 ${className}`}>
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+      <span className="text-[11px] font-semibold uppercase tracking-[0.24em] opacity-75 sm:text-xs">{children}</span>
     </div>
   );
 }
