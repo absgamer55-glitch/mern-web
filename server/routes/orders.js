@@ -5,8 +5,8 @@ const Cart = require('../models/Cart');
 const { protect, adminOnly } = require('../middleware/auth');
 const { getMethods, publicMethods } = require('../payments');
 const safepay = require('../safepay');
-const crypto = require('crypto');
 const { COURIERS } = require('../couriers');
+const iw = require('../instaworld');
 
 const clientUrl = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
 
@@ -132,76 +132,134 @@ router.put('/:id/payment', protect, adminOnly, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// ---------- Zelvo Express webhook ----------
-// Zelvo calls this when a parcel is booked. It carries the CN (tracking) number and our order reference.
-// The signature header is an HMAC-SHA256 of the raw request body, made with the signing secret.
-function validZelvoSignature(req) {
-  const secret = process.env.ZELVO_WEBHOOK_SECRET;
-  const sig = String(req.get('X-Zelvo-Signature') || '').trim().replace(/^sha256=/i, '');
-  if (!secret || !req.rawBody || !sig) return false;
-  const hex = crypto.createHmac('sha256', secret).update(req.rawBody).digest('hex');
-  const b64 = crypto.createHmac('sha256', secret).update(req.rawBody).digest('base64');
-  const safeEqual = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
-  return safeEqual(hex, sig.toLowerCase()) || safeEqual(b64, sig);
-}
+// ---------- Insta World ----------
+const iwFail = (res, e) => {
+  console.error('Insta World error:', e.code || '', e.message, e.requestId || '');
+  const status = e.userError ? 422 : e.code === 'not_configured' ? 503 : 502;
+  return res.status(status).json({ message: iw.friendly(e) });
+};
+const withUser = (id) => Order.findById(id).populate('user', 'name email');
 
-// The reference we give Zelvo is the 6-character order code (as shown in Admin), or the full order id.
-async function findOrderByRef(ref) {
-  const r = String(ref || '').trim();
-  if (/^[0-9a-f]{24}$/i.test(r)) return Order.findById(r);
-  const m = r.match(/([0-9a-f]{6})\s*$/i);
-  if (!m) return null;
-  const found = await Order.find({
-    $expr: { $regexMatch: { input: { $toString: '$_id' }, regex: `${m[1]}$`, options: 'i' } },
-  }).limit(2);
-  return found.length === 1 ? found[0] : null;
-}
+// City names Insta World delivers to (used for suggestions at checkout).
+router.get('/cities', async (req, res) => {
+  try { res.json(iw.configured() ? await iw.cityNames() : []); } catch { res.json([]); }
+});
 
-router.post('/zelvo-webhook', async (req, res) => {
+// Admin: update every Insta World parcel that changed recently, in one call.
+router.post('/instaworld/sync', protect, adminOnly, async (req, res) => {
   try {
-    if (!process.env.ZELVO_WEBHOOK_SECRET) return res.status(503).json({ message: 'Zelvo webhook is not set up on this server' });
-    if (!req.rawBody) {
-      console.error('Zelvo webhook: raw body missing. Update express.json() in server/index.js (see README).');
-      return res.status(500).json({ message: 'Server setup incomplete' });
+    const rows = await iw.listUpdatedSince(new Date(Date.now() - 48 * 3600 * 1000).toISOString());
+    const orders = await Order.find({ courier: 'instaworld', trackingNumber: { $in: rows.map((r) => r.tracking_number) } });
+    let updated = 0;
+    for (const order of orders) {
+      const row = rows.find((r) => r.tracking_number === order.trackingNumber);
+      const before = order.courierStatus;
+      if (iw.applyShipment(order, row)) {
+        if (order.courierStatus !== before) iw.noteStatusChange(order, order.courierStatus);
+        order.trackingSyncedAt = new Date();
+        await order.save();
+        updated += 1;
+      }
     }
-    if (!validZelvoSignature(req)) return res.status(401).json({ message: 'Invalid signature' });
+    res.json({ checked: rows.length, updated });
+  } catch (e) { iwFail(res, e); }
+});
 
-    const { event, data = {} } = req.body || {};
-    if (event !== 'order.booked' || !data.cn_number) {
-      console.log(`Zelvo webhook received and ignored (event: ${event || 'none'}, cn: ${data.cn_number || 'none'})`);
-      return res.json({ ok: true, ignored: true });
+// Admin: book the parcel with Insta World and save the tracking number.
+router.post('/:id/book-instaworld', protect, adminOnly, async (req, res, next) => {
+  try {
+    if (!iw.configured()) return iwFail(res, Object.assign(new Error('Insta World is not connected. Add INSTAWORLD_API_KEY to the server settings.'), { code: 'not_configured' }));
+    const order = await Order.findById(req.params.id).populate('user', 'email');
+    if (!order) return res.status(404).json({ message: 'Order not found' });
+    if (order.trackingNumber) return res.status(400).json({ message: `This order already has tracking number ${order.trackingNumber}.` });
+    if (order.status === 'cancelled') return res.status(400).json({ message: 'This order was cancelled.' });
+
+    let shipment;
+    try { shipment = await iw.createShipment(order, order.user?.email); } catch (e) { return iwFail(res, e); }
+    const tn = shipment?.tracking_number;
+    if (!tn) return res.status(502).json({ message: 'Insta World did not return a tracking number, so nothing was saved. Try again.' });
+
+    order.courier = 'instaworld';
+    order.trackingNumber = tn;
+    iw.applyShipment(order, shipment);
+    order.trackingEvents.push({
+      status: 'BOOKED',
+      message: `Parcel booked${order.carrier ? ` with ${order.carrier}` : ''} through ${COURIERS.instaworld.name}`,
+      ref: 'local:booked',
+    });
+    if (['pending', 'confirmed'].includes(order.status)) order.status = 'shipped';
+    order.trackingSyncedAt = new Date();
+    await order.save();
+    res.json(await withUser(order._id));
+  } catch (e) { next(e); }
+});
+
+// Customer (own order) or admin: pull the latest status and history from Insta World.
+router.post('/:id/refresh-tracking', protect, async (req, res, next) => {
+  try {
+    const isAdmin = req.user.role === 'admin';
+    const order = await Order.findById(req.params.id);
+    if (!order || (!isAdmin && String(order.user) !== String(req.user._id))) return res.status(404).json({ message: 'Order not found' });
+    const out = async () => (isAdmin ? withUser(order._id) : order);
+
+    if (order.courier !== 'instaworld' || !order.trackingNumber || !iw.configured()) return res.json(await out());
+    if (!isAdmin) {
+      const done = ['delivered', 'returned', 'cancelled'].includes(order.status);
+      const fresh = order.trackingSyncedAt && Date.now() - order.trackingSyncedAt < 5 * 60 * 1000;
+      if (done || fresh) return res.json(await out());
     }
 
-    const order = await findOrderByRef(data.order_reference);
-    if (!order) {
-      // Answer 200 anyway so Zelvo does not keep retrying a reference we do not know.
-      console.warn(`Zelvo webhook: no order matches reference "${data.order_reference}"`);
-      return res.json({ ok: true, matched: false });
-    }
-
-    const cn = String(data.cn_number).trim();
-    if (order.trackingNumber !== cn) { // retries of the same event change nothing
-      order.courier = 'zelvo';
-      order.trackingNumber = cn;
-      order.carrier = String(data.courier_name || '').trim();
-      order.trackingEvents.push({
-        status: 'booked',
-        message: `Parcel booked${order.carrier ? ` with ${order.carrier}` : ''} through ${COURIERS.zelvo.name}`,
-      });
-      if (['pending', 'confirmed'].includes(order.status)) order.status = 'shipped';
+    try {
+      const [shipment, events] = await Promise.all([iw.getShipment(order.trackingNumber), iw.getEvents(order.trackingNumber)]);
+      iw.applyShipment(order, shipment);
+      iw.applyEvents(order, events);
+      order.trackingSyncedAt = new Date();
       await order.save();
+    } catch (e) {
+      if (isAdmin) return iwFail(res, e);
+      console.error('Insta World refresh failed:', e.code || '', e.message); // customers just keep what they had
     }
-    res.json({ ok: true, matched: true });
-  } catch (e) {
-    console.error('Zelvo webhook error:', e);
-    res.status(500).json({ message: 'Server error' });
-  }
+    res.json(await out());
+  } catch (e) { next(e); }
+});
+
+// Admin: the printable AWB label (PDF).
+router.get('/:id/awb', protect, adminOnly, async (req, res, next) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order || order.courier !== 'instaworld' || !order.trackingNumber) return res.status(404).json({ message: 'No Insta World parcel on this order' });
+    try {
+      const pdf = await iw.fetchAwb(order.trackingNumber);
+      res.set('Content-Type', 'application/pdf');
+      res.set('Content-Disposition', `inline; filename="${order.trackingNumber}.pdf"`);
+      res.send(pdf);
+    } catch (e) { iwFail(res, e); }
+  } catch (e) { next(e); }
+});
+
+// Admin: cancel a parcel that has not been picked up yet.
+router.post('/:id/cancel-shipment', protect, adminOnly, async (req, res, next) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order || order.courier !== 'instaworld' || !order.trackingNumber) return res.status(404).json({ message: 'No Insta World parcel on this order' });
+    try { await iw.cancelShipment(order.trackingNumber); } catch (e) { return iwFail(res, e); }
+
+    order.trackingEvents.push({ status: 'CANCELLED', message: `Shipment ${order.trackingNumber} cancelled`, ref: 'local:cancelled' });
+    order.courierStatus = '';
+    order.trackingNumber = '';
+    order.courier = '';
+    order.carrier = '';
+    order.bookingAttempts = (order.bookingAttempts || 0) + 1; // so a new booking is not mistaken for the old one
+    if (order.status === 'shipped') order.status = 'confirmed';
+    await order.save();
+    res.json(await withUser(order._id));
+  } catch (e) { next(e); }
 });
 
 // Admin saves the courier's tracking number. The order is then marked as shipped.
 router.put('/:id/tracking', protect, adminOnly, async (req, res, next) => {
   try {
-    const courier = req.body.courier || 'zelvo';
+    const courier = req.body.courier || 'instaworld';
     const tn = String(req.body.trackingNumber || '').trim();
     if (!COURIERS[courier]) return res.status(400).json({ message: 'Unknown courier' });
 

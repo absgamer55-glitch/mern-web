@@ -1,50 +1,72 @@
 import { useEffect, useState } from 'react';
-import { api, money, firstImage } from '../api.js';
+import { api, money, firstImage, BASE } from '../api.js';
 import { fileToDataUrl } from '../image.js';
 import { METHOD_LABEL, PAY_STATUS } from '../payments.js';
 import { COURIERS } from '../couriers.js';
-import TicketThread, { shortId } from '../components/TicketThread.jsx';
+import TicketThread from '../components/TicketThread.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
-const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
 const MAX_PHOTOS = 4;
 const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', size: 50, stock: 10, color: '#B8791F', image: '', images: [], featured: false };
 
-// Everything the Zelvo booking form asks for, ready to paste.
-function BookingCopy({ order }) {
-  const [copied, setCopied] = useState(false);
-  const ref = shortId(order._id).slice(1);
-  const cod = order.paymentMethod === 'cod' && order.paymentStatus !== 'paid' ? order.total : 0;
-  const text = [
-    `Order reference: ${ref}`,
-    `Name: ${order.shipping?.name}`,
-    `Phone: ${order.shipping?.phone}`,
-    `City: ${order.shipping?.city}`,
-    `Address: ${order.shipping?.address}`,
-    `COD amount: ${cod}`,
-    `Items: ${order.items.map((i) => `${i.name} x${i.qty}`).join(', ')}`,
-  ].join('\n');
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ }
+// Insta World: book, refresh, print the label, or cancel, straight from the order.
+function InstaWorldActions({ order, onChange, onMsg }) {
+  const [busy, setBusy] = useState('');
+  const run = async (name, fn) => {
+    setBusy(name); onMsg('');
+    try { await fn(); } catch (err) { onMsg(err.message); }
+    setBusy('');
   };
+  const book = () => run('book', async () => {
+    onChange(await api(`/orders/${order._id}/book-instaworld`, { method: 'POST' }));
+    onMsg('Booked with Insta World. The tracking number is saved on the order.');
+  });
+  const refresh = () => run('refresh', async () => {
+    onChange(await api(`/orders/${order._id}/refresh-tracking`, { method: 'POST' }));
+    onMsg('Tracking updated.');
+  });
+  const cancel = () => run('cancel', async () => {
+    if (!confirm('Cancel this Insta World shipment? This only works before the parcel is picked up.')) return;
+    onChange(await api(`/orders/${order._id}/cancel-shipment`, { method: 'POST' }));
+    onMsg('Shipment cancelled. You can book it again.');
+  });
+  const label = () => run('label', async () => {
+    const res = await fetch(`${BASE}/orders/${order._id}/awb`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+    if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.message || 'Could not load the label'); }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = `${order.trackingNumber}.pdf`;
+    a.click();
+  });
+
+  const mine = order.courier === 'instaworld' && order.trackingNumber;
+  const pending = ['BOOKED', 'BOOKING_IN_PROCESS', ''].includes(order.courierStatus || '');
   return (
     <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-3">
-      <span className="text-ink/60">Order reference for Zelvo: <b className="text-ink">{ref}</b></span>
-      <button type="button" className="btn-line !py-2" onClick={copy}>{copied ? 'Copied' : 'Copy booking details'}</button>
+      <span className="text-ink/60">Insta World{order.courierStatus ? <>: <b className="text-ink">{order.courierStatus.replace(/_/g, ' ').toLowerCase()}</b></> : ''}</span>
+      {!order.trackingNumber && <button type="button" className="btn-dark !py-2" disabled={!!busy} onClick={book}>{busy === 'book' ? 'Booking…' : 'Book with Insta World'}</button>}
+      {mine && <button type="button" className="btn-line !py-2" disabled={!!busy} onClick={refresh}>{busy === 'refresh' ? 'Checking…' : 'Refresh status'}</button>}
+      {mine && <button type="button" className="btn-line !py-2" disabled={!!busy} onClick={label}>{busy === 'label' ? 'Loading…' : 'Download label'}</button>}
+      {mine && pending && <button type="button" className="btn-line !py-2 !text-red-700" disabled={!!busy} onClick={cancel}>Cancel shipment</button>}
     </div>
   );
 }
 
 function TrackingEditor({ order, onSave }) {
   const [num, setNum] = useState(order.trackingNumber || '');
+  const [courier, setCourier] = useState(order.courier || 'instaworld');
   const [busy, setBusy] = useState(false);
-  const changed = num.trim() !== (order.trackingNumber || '');
-  const submit = async (e) => { e.preventDefault(); setBusy(true); await onSave(order._id, num); setBusy(false); };
+  const changed = num.trim() !== (order.trackingNumber || '') || courier !== (order.courier || 'instaworld');
+  const submit = async (e) => { e.preventDefault(); setBusy(true); await onSave(order._id, num, courier); setBusy(false); };
   return (
     <form onSubmit={submit} className="mt-3 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-3">
-      <span className="text-ink/60">Courier: <b className="text-ink">{COURIERS.zelvo.name}{order.carrier ? ` (${order.carrier})` : ''}</b></span>
+      <select className="field !w-44" value={courier} onChange={(e) => setCourier(e.target.value)} aria-label="Courier">
+        {Object.entries(COURIERS).map(([k, c]) => <option key={k} value={k}>{c.name}</option>)}
+      </select>
+      {order.carrier && order.courier === 'instaworld' && <span className="text-xs text-ink/60">via {order.carrier}</span>}
       <input className="field !w-60 max-w-full" placeholder="Tracking number" value={num} onChange={(e) => setNum(e.target.value)} aria-label="Tracking number" />
       <button className="btn-line !py-2" disabled={busy || !changed}>{busy ? 'Saving…' : order.trackingNumber ? 'Update' : 'Save and mark shipped'}</button>
     </form>
@@ -134,8 +156,14 @@ export default function Admin() {
     try { patchOrder(await api(`/orders/${id}/payment`, { method: 'PUT', body: { paymentStatus } })); } catch (err) { setMsg(err.message); }
   };
 
-  const saveTracking = async (id, trackingNumber) => {
-    try { patchOrder(await api(`/orders/${id}/tracking`, { method: 'PUT', body: { courier: 'zelvo', trackingNumber } })); setMsg('Tracking saved.'); }
+  const syncIW = async () => {
+    setMsg('Checking Insta World…');
+    try { const r = await api('/orders/instaworld/sync', { method: 'POST' }); setMsg(`Insta World: ${r.updated} parcel(s) updated, ${r.checked} checked.`); load(); }
+    catch (err) { setMsg(err.message); }
+  };
+
+  const saveTracking = async (id, trackingNumber, courier = 'instaworld') => {
+    try { patchOrder(await api(`/orders/${id}/tracking`, { method: 'PUT', body: { courier, trackingNumber } })); setMsg('Tracking saved.'); }
     catch (err) { setMsg(err.message); }
   };
 
@@ -259,6 +287,10 @@ export default function Admin() {
 
       {tab === 'orders' && (
         <div className="mt-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-ink/60">Insta World parcels update when a customer opens their order, or here:</p>
+            <button className="btn-line !py-2" onClick={syncIW}>Update all Insta World parcels</button>
+          </div>
           {!orders.length && <p className="text-ink/60">No orders yet.</p>}
           {orders.map((o) => (
             <div key={o._id} className="border border-ink/15 p-5 text-sm">
@@ -270,8 +302,8 @@ export default function Admin() {
               </div>
               <p className="mt-2">{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')} — <b>{money(o.total)}</b></p>
               <p className="mt-1 text-ink/60">Deliver to {o.shipping?.name}, {o.shipping?.address}, {o.shipping?.city} · {o.shipping?.phone}</p>
-              <BookingCopy order={o} />
-              <TrackingEditor key={`${o._id}-${o.trackingNumber}`} order={o} onSave={saveTracking} />
+              <InstaWorldActions order={o} onChange={patchOrder} onMsg={setMsg} />
+              <TrackingEditor key={`${o._id}-${o.trackingNumber}-${o.courier}`} order={o} onSave={saveTracking} />
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-3">
                 <span>
                   <b>{METHOD_LABEL[o.paymentMethod] || METHOD_LABEL.cod}</b>

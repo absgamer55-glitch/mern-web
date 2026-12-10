@@ -12,11 +12,14 @@ const mongoose = require('mongoose');
 
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
-app.use(express.json({ limit: '10mb' }));
+app.set('etag', false); // API answers are never cached, so browsers never get stale 304 replies
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store, no-transform'); next(); });
+app.use(express.json({ limit: '10mb' })); // product photos are sent as data
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/orders', require('./routes/orders'));
+app.use('/api/tickets', require('./routes/tickets'));
 
 app.use((err, req, res, next) => {
   console.error(err);

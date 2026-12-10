@@ -10,7 +10,7 @@ import { useSeo } from '../seo.js';
 const STEPS = ['pending', 'confirmed', 'shipped', 'delivered'];
 
 function Progress({ status }) {
-  if (status === 'cancelled') return <span className="rounded-full bg-glass px-3 py-1 text-sm">Cancelled</span>;
+  if (status === 'cancelled' || status === 'returned') return <span className="rounded-full bg-glass px-3 py-1 text-sm capitalize">{status}</span>;
   const at = STEPS.indexOf(status);
   return (
     <ol className="flex w-full max-w-md items-center" aria-label={`Order status: ${status}`}>
@@ -27,10 +27,12 @@ function Progress({ status }) {
   );
 }
 
+const niceStatus = (c) => (c ? c.charAt(0) + c.slice(1).toLowerCase().replace(/_/g, ' ') : '');
+
 function TrackingInfo({ o }) {
   const [copied, setCopied] = useState(false);
   if (!o.trackingNumber) return null;
-  const c = COURIERS[o.courier] || COURIERS.zelvo;
+  const c = COURIERS[o.courier] || Object.values(COURIERS)[0];
   const copy = async () => {
     try { await navigator.clipboard.writeText(o.trackingNumber); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ }
   };
@@ -40,7 +42,9 @@ function TrackingInfo({ o }) {
         Shipped with <b>{c.name}{o.carrier ? ` (${o.carrier})` : ''}</b> · Tracking no. <b>{o.trackingNumber}</b>
         <button onClick={copy} className="ml-3 text-xs underline underline-offset-4">{copied ? 'Copied' : 'Copy'}</button>
       </p>
+      {o.courierStatus && <p className="mt-1">Courier status: <b>{niceStatus(o.courierStatus)}</b></p>}
       <a href={c.trackUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block underline underline-offset-4">Track on {c.name} →</a>
+      <span className="ml-2 text-xs text-ink/50">paste your tracking number there</span>
       {o.trackingEvents?.length > 0 && (
         <ol className="mt-3 space-y-1 border-l border-ink/20 pl-4 text-ink/80">
           {[...o.trackingEvents].reverse().map((ev, i) => (
@@ -73,6 +77,20 @@ export default function Orders() {
       setNote(r.paid ? 'Payment confirmed. Thank you!' : 'We have not received this payment yet.');
     } catch (e) { setNote(e.message); }
   };
+
+  // Live status from the courier for parcels that are still on their way.
+  useEffect(() => {
+    if (state !== 'ok') return;
+    orders
+      .filter((o) => o.courier === 'instaworld' && o.trackingNumber && !['delivered', 'returned', 'cancelled'].includes(o.status))
+      .slice(0, 5)
+      .forEach(async (o) => {
+        try {
+          const upd = await api(`/orders/${o._id}/refresh-tracking`, { method: 'POST' });
+          setOrders((cur) => cur.map((x) => (x._id === upd._id ? upd : x)));
+        } catch { /* keep what we have */ }
+      });
+  }, [state]);
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">

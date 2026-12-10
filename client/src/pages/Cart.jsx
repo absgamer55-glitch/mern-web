@@ -15,6 +15,7 @@ export default function Cart() {
   const nav = useNavigate();
   const [form, setForm] = useState({ name: user?.name || '', phone: '', address: '', city: '' });
   const [methods, setMethods] = useState([]);
+  const [cities, setCities] = useState([]);
   const [method, setMethod] = useState('cod');
   const [tid, setTid] = useState('');
   const [payer, setPayer] = useState('');
@@ -26,6 +27,7 @@ export default function Cart() {
 
   const loadOrders = () => user && api('/orders/mine').then(setOrders).catch(() => {});
   useEffect(() => { loadOrders(); }, [user]);
+  useEffect(() => { api('/orders/cities').then(setCities).catch(() => {}); }, []);
   useEffect(() => {
     api('/orders/payment-methods').then((m) => {
       setMethods(m);
@@ -120,8 +122,9 @@ export default function Cart() {
             <div className="space-y-4">
               <h2 className="font-display text-2xl">Delivery</h2>
               {[['name', 'Full name'], ['phone', 'Phone'], ['address', 'Address'], ['city', 'City']].map(([k, l]) => (
-                <div key={k}><label className="label" htmlFor={k}>{l}</label><input id={k} className="field" value={form[k]} onChange={set(k)} required /></div>
+                <div key={k}><label className="label" htmlFor={k}>{l}</label><input id={k} className="field" value={form[k]} onChange={set(k)} required list={k === 'city' ? 'city-list' : undefined} autoComplete={k === 'city' ? 'off' : undefined} /></div>
               ))}
+              <datalist id="city-list">{cities.map((c) => <option key={c} value={c} />)}</datalist>
             </div>
 
             <fieldset className="space-y-3">

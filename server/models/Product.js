@@ -8,6 +8,7 @@ const productSchema = new mongoose.Schema(
     heart: { type: String, default: '' },
     base: { type: String, default: '' },
     price: { type: Number, required: true, min: 0 },
+    oldPrice: { type: Number, default: 0, min: 0 }, // previous price, shown crossed out when higher than price
     size: { type: Number, default: 50 },
     stock: { type: Number, default: 0, min: 0 },
     color: { type: String, default: '#B8791F' },

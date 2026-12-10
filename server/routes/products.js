@@ -3,7 +3,16 @@ const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Review = require('../models/Review');
 const Order = require('../models/Order');
+const Banner = require('../models/Banner');
 const { protect, adminOnly } = require('../middleware/auth');
+
+// Keep rating numbers out of admin edits, and only keep a previous price that is really higher.
+const cleanProduct = (b) => {
+  const d = { ...b };
+  ['_id', '__v', 'createdAt', 'updatedAt', 'ratingAvg', 'ratingCount'].forEach((k) => delete d[k]);
+  if ('oldPrice' in d) { const o = Number(d.oldPrice) || 0; d.oldPrice = o > Number(d.price) ? o : 0; }
+  return d;
+};
 
 router.get('/', async (req, res, next) => {
   try {
@@ -12,6 +21,84 @@ router.get('/', async (req, res, next) => {
     if (family) filter.family = family;
     if (q) filter.name = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     res.json(await Product.find(filter).select({ images: { $slice: 1 } }).sort({ createdAt: -1 }));
+  } catch (e) { next(e); }
+});
+
+// ---------- Banners and offers (Admin > Banners) ----------
+const dataUrlOrLink = (v) => typeof v === 'string' && (v === '' || /^data:image\/[a-z0-9.+-]+;base64,/i.test(v) || /^https?:\/\//i.test(v));
+
+function cleanBanner(b) {
+  const d = {
+    placement: ['strip', 'hero', 'tile'].includes(b.placement) ? b.placement : 'tile',
+    title: String(b.title || '').trim(),
+    subtitle: String(b.subtitle || '').trim(),
+    eyebrow: String(b.eyebrow || '').trim(),
+    cta: String(b.cta || '').trim(),
+    link: String(b.link || '').trim(),
+    tone: ['cream', 'plum', 'dark', 'gold'].includes(b.tone) ? b.tone : 'plum',
+    sort: Number(b.sort) || 0,
+    active: b.active !== false,
+    endsAt: b.endsAt ? new Date(b.endsAt) : null,
+  };
+  if (!d.title) throw Object.assign(new Error('Add a title for the banner'), { status: 400 });
+  if (d.link && !/^(\/|https?:\/\/)/i.test(d.link)) throw Object.assign(new Error('The link must start with / (a page on your site) or https://'), { status: 400 });
+  if (d.endsAt && Number.isNaN(d.endsAt.getTime())) throw Object.assign(new Error('The end date is not valid'), { status: 400 });
+  if (b.image !== undefined) {
+    if (!dataUrlOrLink(b.image)) throw Object.assign(new Error('The banner image must be an uploaded photo or an https link'), { status: 400 });
+    d.image = b.image;
+    d.hasImage = !!b.image;
+  }
+  return d;
+}
+
+// What visitors see: active banners that have not ended. Images are loaded separately.
+router.get('/banners', async (req, res, next) => {
+  try {
+    const now = new Date();
+    res.json(await Banner.find({ active: true, $or: [{ endsAt: null }, { endsAt: { $gt: now } }] }).select('-image').sort({ sort: 1, createdAt: -1 }));
+  } catch (e) { next(e); }
+});
+
+router.get('/banners/all', protect, adminOnly, async (req, res, next) => {
+  try { res.json(await Banner.find().select('-image').sort({ placement: 1, sort: 1, createdAt: -1 })); } catch (e) { next(e); }
+});
+
+router.get('/banners/:bid/image', async (req, res, next) => {
+  try {
+    const b = await Banner.findById(req.params.bid).select('image');
+    if (!b?.image) return res.status(404).end();
+    if (/^https?:\/\//i.test(b.image)) return res.redirect(302, b.image);
+    const m = b.image.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
+    if (!m) return res.status(404).end();
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.type(m[1]).send(Buffer.from(m[2], 'base64'));
+  } catch (e) { next(e); }
+});
+
+router.post('/banners', protect, adminOnly, async (req, res, next) => {
+  try { res.status(201).json(await Banner.create(cleanBanner(req.body))); } catch (e) { next(e.status ? Object.assign(e) : e); }
+});
+
+router.put('/banners/:bid', protect, adminOnly, async (req, res, next) => {
+  try {
+    const b = await Banner.findByIdAndUpdate(req.params.bid, cleanBanner(req.body), { new: true, runValidators: true }).select('-image');
+    if (!b) return res.status(404).json({ message: 'Banner not found' });
+    res.json(b);
+  } catch (e) { next(e); }
+});
+
+router.delete('/banners/:bid', protect, adminOnly, async (req, res, next) => {
+  try { await Banner.findByIdAndDelete(req.params.bid); res.json({ ok: true }); } catch (e) { next(e); }
+});
+
+// Latest good reviews, for the home page.
+router.get('/reviews/latest', async (req, res, next) => {
+  try {
+    const rows = await Review.find({ rating: { $gte: 4 }, comment: { $ne: '' } }).sort({ createdAt: -1 }).limit(6).populate('product', 'name');
+    res.json(rows.filter((r) => r.product).map((r) => ({
+      _id: r._id, name: r.name, rating: r.rating, comment: r.comment, verified: r.verified, createdAt: r.createdAt,
+      product: { _id: r.product._id, name: r.product.name },
+    })));
   } catch (e) { next(e); }
 });
 
@@ -39,12 +126,12 @@ router.get('/:id/image/:n', async (req, res, next) => {
 });
 
 router.post('/', protect, adminOnly, async (req, res, next) => {
-  try { res.status(201).json(await Product.create(req.body)); } catch (e) { next(e); }
+  try { res.status(201).json(await Product.create(cleanProduct(req.body))); } catch (e) { next(e); }
 });
 
 router.put('/:id', protect, adminOnly, async (req, res, next) => {
   try {
-    const p = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const p = await Product.findByIdAndUpdate(req.params.id, cleanProduct(req.body), { new: true, runValidators: true });
     if (!p) return res.status(404).json({ message: 'Fragrance not found' });
     res.json(p);
   } catch (e) { next(e); }
@@ -99,14 +186,26 @@ router.post('/:id/reviews', protect, async (req, res, next) => {
     if (!product) return res.status(404).json({ message: 'Fragrance not found' });
 
     const verified = !!(await Order.exists({ user: req.user._id, 'items.product': product._id, status: { $ne: 'cancelled' } }));
-    const review = await Review.findOneAndUpdate(
-      { product: product._id, user: req.user._id },
-      { rating, comment, verified, name: shortName(req.user.name) },
-      { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
-    );
+    const fields = { rating, comment, verified, name: shortName(req.user.name) };
+    const where = { product: product._id, user: req.user._id };
+
+    let review = await Review.findOne(where);
+    if (review) {
+      Object.assign(review, fields);
+      await review.save();
+    } else {
+      try {
+        review = await Review.create({ ...where, ...fields });
+      } catch (e) {
+        if (e.code !== 11000) throw e; // two taps at once: the first one won, so update it
+        review = await Review.findOne(where);
+        Object.assign(review, fields);
+        await review.save();
+      }
+    }
     await refreshRating(product._id);
-    res.status(201).json(review);
-  } catch (e) { next(e); }
+    res.json(review);
+  } catch (e) { console.error('Review error:', e); next(e); }
 });
 
 // A customer can delete their own review; an admin can delete any.

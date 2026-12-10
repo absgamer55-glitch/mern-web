@@ -1,3 +1,3 @@
 export const COURIERS = {
-  zelvo: { name: 'Zelvo Express', trackUrl: 'https://www.zelvoexpress.com/tracking' },
+  instaworld: { name: 'Insta World', trackUrl: 'https://instaworld.pk/' },
 };

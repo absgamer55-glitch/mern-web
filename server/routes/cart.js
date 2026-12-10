@@ -9,7 +9,7 @@ router.use(protect);
 async function view(userId) {
   const cart = await Cart.findOne({ user: userId }).populate({
     path: 'items.product',
-    select: { name: 1, price: 1, color: 1, size: 1, stock: 1, image: 1, images: { $slice: 1 } },
+    select: { name: 1, price: 1, oldPrice: 1, color: 1, size: 1, stock: 1, image: 1, images: { $slice: 1 } },
   });
   if (!cart) return { items: [] };
 
@@ -23,6 +23,7 @@ async function view(userId) {
       _id: String(i.product._id),
       name: i.product.name,
       price: i.product.price,
+      oldPrice: i.product.oldPrice || 0,
       color: i.product.color,
       size: i.product.size,
       stock: i.product.stock,
