@@ -62,7 +62,7 @@ export default function Shop() {
       {state === 'loading' && <p className="mt-12 text-ink/60">Loading…</p>}
       {state === 'error' && <p className="mt-12">Couldn't load fragrances. Check that the server is running.</p>}
       {state === 'ok' && !shown.length && <p className="mt-12 text-ink/60">{saved ? 'Nothing saved yet. Tap the heart on a fragrance.' : 'Nothing matches. Try another family or clear the search.'}</p>}
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5">
         {shown.map((p) => <ProductCard key={p._id} p={p} />)}
       </div>
     </div>

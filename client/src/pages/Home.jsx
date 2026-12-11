@@ -227,7 +227,7 @@ export default function Home() {
       {deals.length > 0 && (
         <section className="mx-auto max-w-7xl px-3 pt-10 sm:px-5 sm:pt-14">
           <SectionHead eyebrow="On sale now" to="/shop">Special <em>prices</em></SectionHead>
-          <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-5">
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-4">
             {deals.map((p) => <ProductCard key={p._id} p={p} wide />)}
           </div>
         </section>
