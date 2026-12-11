@@ -5,6 +5,10 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true },
     role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
+    // Email offers: only true when the customer ticked the box themselves (never ticked for them).
+    marketingOptIn: { type: Boolean, default: false, index: true },
+    marketingOptInAt: { type: Date, default: null },
+    unsubscribeToken: { type: String, default: '', index: true }, // lets the "Unsubscribe" link in each email work without signing in
   },
   { timestamps: true }
 );

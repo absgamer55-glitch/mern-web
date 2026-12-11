@@ -81,6 +81,12 @@ server settings:
 
     INSTAWORLD_API_KEY=iw_...
     INSTAWORLD_LOCATION_ID=      (only if your account has several pickup locations)
+    INSTAWORLD_PREPAID_TYPE=     (payment type for orders already paid online; copy the exact value from the
+                                  Insta World API docs, e.g. the word they list next to "cod")
+    INSTAWORLD_PREPAID_AMOUNT=0  (amount the courier collects on a prepaid parcel; normally 0)
+
+Without INSTAWORLD_PREPAID_TYPE, cash-on-delivery orders book as before and paid-online orders show a message asking you
+to set it (or to book them in the Insta World portal). Orders paid by card / Easypaisa / JazzCash must be marked Paid first.
 
 Then in Admin > Orders you can book a parcel with one button, download the label, cancel a parcel that has not
 been picked up, and refresh the status. Customers see live courier status on their Orders page. At checkout
@@ -128,3 +134,70 @@ Admin > **Banners & offers** adds:
 Each one can have a button link, a colour, an optional photo and an end date (it hides itself after that).
 Put stars around words in a title to show them in italics, like `Winter sale *30% off*`.
 Setting an **Old price** on a fragrance shows a sale badge (-X%) and a crossed-out price in the shop.
+
+## Security: validation and rate limits
+
+- **Server-side validation:** the server checks everything the browser sends (`server/validate.js`): types, lengths,
+  email and phone format, quantities, ids, ratings, product fields and photos. Bad input gets a clear 400 message.
+  Passwords must now be 8 to 72 characters. The browser's own checks are only a convenience.
+- **Rate limits** (`server/rateLimit.js`): general API limit, failed sign-ins (per address and per account),
+  sign-ups, orders, support messages, reviews and email sending. Request bodies are capped at 100 KB (10 MB only for
+  product and banner photos).
+- **Important when you deploy:** if the server sits behind a host or proxy (Render, Railway, Cloudflare, Nginx...),
+  add `TRUST_PROXY=1` to `server/.env`. Without it every visitor looks like one address and the limits can block
+  everybody at once.
+- After pulling this update run `npm install` in `server` (it adds `express-rate-limit` and `nodemailer`).
+
+## Email offers (opt-in) and sending to subscribers
+
+- At sign-up there is an **unticked** box: "Email me about new fragrances, offers and sales." Only customers who tick it
+  are subscribers. Existing customers are not subscribed. Customers can change this in **Profile**, or with the
+  **Unsubscribe** link in every email (`/unsubscribe/<key>`).
+- To send: **Admin > Email**. Write a subject and a message, press **Send test to me**, then **Send to N customers**.
+  It goes to subscribers only, one separate email each, at a gentle pace, and the page shows progress and failures.
+- Set up an email account in `server/.env` (any SMTP service: Gmail app password, Brevo, Zoho, your host's mail):
+
+      SMTP_HOST=smtp.gmail.com
+      SMTP_PORT=587
+      SMTP_USER=you@gmail.com
+      SMTP_PASS=your-app-password
+      MAIL_FROM=FD Scents <you@gmail.com>
+      PUBLIC_API_URL=https://your-api-domain.com/api     (optional: adds one-click unsubscribe in Gmail)
+      MAIL_DELAY_MS=400                                  (optional: pause between emails)
+
+  Free mailboxes allow only a few hundred emails a day. For a big list use a bulk email service (Brevo, Mailgun, SES).
+  If the server restarts while sending, the email is marked "Stopped" and the rest are not sent.
+
+### How to set up email (SMTP)
+
+**Option A: Gmail (quick, about 500 emails a day)**
+1. Sign in to the Gmail account you will send from and turn on **2-Step Verification** (Google Account > Security).
+2. Open https://myaccount.google.com/apppasswords, create an app password called "FD Scents" and copy the 16 letters (no spaces).
+3. In `server/.env`: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER=you@gmail.com`, `SMTP_PASS=<the 16 letters>`,
+   `MAIL_FROM=FD Scents <you@gmail.com>`.
+
+**Option B: Brevo (free 300 emails a day, better for inboxes)**
+1. Create a free account at brevo.com and verify your sender email.
+2. Go to **SMTP & API** > **SMTP** and generate an SMTP key.
+3. In `server/.env`: `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER=<the SMTP login shown on that page>`,
+   `SMTP_PASS=<the SMTP key>`, `MAIL_FROM=FD Scents <your verified sender email>`.
+
+Then restart the server, open **Admin > Email** and press **Send test to me**. When you deploy, add the same variables in your
+hosting dashboard (the `.env` file is not uploaded).
+
+## Policies
+
+`/privacy` (Privacy policy) and `/returns` (refund within 48 hours of delivery, exchange only after that) are public pages linked
+from the footer, the cart and sign-up. The wording lives in `client/src/pages/PrivacyPolicy.jsx` and `ReturnPolicy.jsx`.
+
+## Delivery charge
+
+**Admin > Settings**: tick **Free delivery**, or untick it and type the delivery charge in Rs. The charge is added to every new
+order at checkout (the server works it out, so it cannot be changed from the browser). Old orders keep the charge they were
+placed with. Cash-on-delivery parcels book with the full total (items + delivery).
+
+## Logo in Google search results
+
+Google shows the small round logo next to your site name from `/favicon.ico` (also `favicon.svg`, `favicon-48.png`, `favicon-96.png`).
+After you deploy, open Search Console > URL Inspection, enter your home page and press **Request indexing**. Google can take
+a few days to a few weeks to swap the grey globe for your logo.

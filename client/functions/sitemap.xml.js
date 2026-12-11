@@ -16,6 +16,8 @@ export async function onRequestGet({ request, env }) {
   const urls = [
     { loc: `${origin}/`, priority: '1.0' },
     { loc: `${origin}/shop`, priority: '0.9' },
+    { loc: `${origin}/returns`, priority: '0.3' },
+    { loc: `${origin}/privacy`, priority: '0.3' },
     ...products.map((p) => ({
       loc: `${origin}/product/${p._id}`,
       lastmod: p.updatedAt ? new Date(p.updatedAt).toISOString().slice(0, 10) : '',

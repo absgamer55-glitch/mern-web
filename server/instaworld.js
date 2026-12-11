@@ -91,8 +91,21 @@ const courierName = (s) => (typeof s?.courier === 'string' ? s.courier : s?.cour
 // itemKgs: the weight in kg of ONE bottle for each order line (same order as order.items). Insta World requires `kg` on every item.
 async function createShipment(order, customerEmail, itemKgs = []) {
   const method = order.paymentMethod || 'cod';
-  if (method !== 'cod' || order.paymentStatus === 'paid') {
-    throw userError('This order is already paid online. Insta World\'s payment type for prepaid orders is not set up yet, so book it in the Insta World portal.');
+  // Paid online (card, Easypaisa/JazzCash, or marked Paid by the admin) = prepaid: the courier must collect nothing.
+  const prepaid = method !== 'cod' || order.paymentStatus === 'paid';
+  let payment = { type: 'cod', amount: Math.round(order.total * 100) / 100 };
+  if (prepaid) {
+    if (order.paymentStatus !== 'paid') {
+      throw userError('This order is not paid yet. Confirm the payment in Admin > Orders (mark it Paid), then book the parcel.');
+    }
+    // The exact word Insta World expects for a prepaid parcel comes from their API documentation
+    // (Insta World portal > API Access). It is set in server/.env so it can be changed without touching code.
+    const type = String(process.env.INSTAWORLD_PREPAID_TYPE || '').trim();
+    if (!type) {
+      throw userError('This order is already paid online. Set INSTAWORLD_PREPAID_TYPE in the server settings (the prepaid payment type from the Insta World API docs), restart the server, then book again. Or book it in the Insta World portal.');
+    }
+    const amount = Number(process.env.INSTAWORLD_PREPAID_AMOUNT || 0);
+    payment = { type, amount: Number.isFinite(amount) && amount >= 0 ? amount : 0 };
   }
   const city = await matchCity(order.shipping?.city);
   if (!city) {
@@ -103,7 +116,7 @@ async function createShipment(order, customerEmail, itemKgs = []) {
   const body = {
     location_id: await locationId(),
     ref_no: refFor(order),
-    payment: { type: 'cod', amount: Math.round(order.total * 100) / 100 },
+    payment,
     consignee: {
       first_name: first || 'Customer',
       last_name: rest.join(' ') || first || 'Customer',

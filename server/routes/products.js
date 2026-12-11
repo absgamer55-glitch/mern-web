@@ -5,12 +5,40 @@ const Review = require('../models/Review');
 const Order = require('../models/Order');
 const Banner = require('../models/Banner');
 const { protect, adminOnly } = require('../middleware/auth');
+const v = require('../validate');
+const limit = require('../rateLimit');
 
-// Keep rating numbers out of admin edits, and only keep a previous price that is really higher.
-const cleanProduct = (b) => {
-  const d = { ...b };
-  ['_id', '__v', 'createdAt', 'updatedAt', 'ratingAvg', 'ratingCount'].forEach((k) => delete d[k]);
-  if ('oldPrice' in d) { const o = Number(d.oldPrice) || 0; d.oldPrice = o > Number(d.price) ? o : 0; }
+router.param('id', v.idParam);
+router.param('bid', v.idParam);
+router.param('reviewId', v.idParam);
+
+// Checks and cleans what the admin sends for a fragrance. Only known fields are kept, so rating numbers
+// and anything unexpected can never be written. A previous price is only kept when it is really higher.
+const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
+const cleanProduct = (b, { create = false } = {}) => {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) v.fail('Fragrance details are missing');
+  const d = {};
+  const has = (k) => b[k] !== undefined;
+  if (create || has('name')) d.name = v.line(b.name, 'Name', { required: true, max: 120 });
+  if (has('family')) d.family = v.oneOf(b.family, FAMILIES, 'Family');
+  if (has('description')) d.description = v.text(b.description, 'Description', { max: 3000 });
+  ['top', 'heart', 'base'].forEach((k) => { if (has(k)) d[k] = v.line(b[k], `${k[0].toUpperCase()}${k.slice(1)} notes`, { max: 200 }); });
+  if (create || has('price')) d.price = v.num(b.price, 'Price', { min: 0, max: 10000000 });
+  if (has('oldPrice')) { const o = v.num(b.oldPrice || 0, 'Old price', { min: 0, max: 10000000 }); d.oldPrice = o > Number(b.price) ? o : 0; }
+  if (has('size')) d.size = v.num(b.size, 'Size (ml)', { min: 1, max: 5000 });
+  if (has('weight')) d.weight = v.num(b.weight, 'Weight (g)', { min: 1, max: 50000 });
+  if (has('stock')) d.stock = v.int(b.stock, 'Stock', { min: 0, max: 1000000 });
+  if (has('color')) { if (typeof b.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(b.color)) v.fail('Colour must look like #B8791F'); d.color = b.color; }
+  if (has('featured')) d.featured = b.featured === true;
+  if (has('image')) d.image = v.line(b.image, 'Image', { max: 3000000 });
+  if (has('images')) {
+    if (!Array.isArray(b.images) || b.images.length > 4) v.fail('Up to 4 photos per fragrance');
+    d.images = b.images.map((u) => {
+      if (typeof u !== 'string' || u.length > 3000000) v.fail('A photo is not valid or is too large');
+      if (!/^https?:\/\//i.test(u) && !/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u)) v.fail('Photos must be a link starting with https:// or an uploaded image');
+      return u;
+    });
+  }
   return d;
 };
 
@@ -126,7 +154,7 @@ router.get('/:id/image/:n', async (req, res, next) => {
 });
 
 router.post('/', protect, adminOnly, async (req, res, next) => {
-  try { res.status(201).json(await Product.create(cleanProduct(req.body))); } catch (e) { next(e); }
+  try { res.status(201).json(await Product.create(cleanProduct(req.body, { create: true }))); } catch (e) { next(e); }
 });
 
 router.put('/:id', protect, adminOnly, async (req, res, next) => {
@@ -177,11 +205,10 @@ router.get('/:id/reviews', async (req, res, next) => {
 });
 
 // Signed-in customers can leave one review per fragrance (sending again updates it).
-router.post('/:id/reviews', protect, async (req, res, next) => {
+router.post('/:id/reviews', protect, limit.review, async (req, res, next) => {
   try {
-    const rating = parseInt(req.body.rating, 10);
-    if (!(rating >= 1 && rating <= 5)) return res.status(400).json({ message: 'Choose a rating from 1 to 5 stars' });
-    const comment = String(req.body.comment || '').trim().slice(0, 1000);
+    const rating = v.int(req.body.rating, 'Rating', { min: 1, max: 5 });
+    const comment = v.text(req.body.comment, 'Review', { max: 1000 });
     const product = await Product.findById(req.params.id).select('_id');
     if (!product) return res.status(404).json({ message: 'Fragrance not found' });
 

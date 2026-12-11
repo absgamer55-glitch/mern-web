@@ -16,12 +16,10 @@ const perks = [
     icon: <><path d="M4 14v-2a8 8 0 0116 0v2" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /><path d="M19 20c0 1.5-2 2-5 2" /></> },
 ];
 
-// Replace these with your own pages.
+// Our own pages.
 const socials = [
-  { name: 'Instagram', href: 'https://www.instagram.com/', icon: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" /></> },
-  { name: 'YouTube', href: 'https://www.youtube.com/', icon: <><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" /></> },
-  { name: 'TikTok', href: 'https://www.tiktok.com/', icon: <><path d="M14 3v11.5a3.5 3.5 0 11-3.5-3.5" /><path d="M14 3c.3 2.5 2 4.2 5 4.5" /></> },
-  { name: 'X', href: 'https://x.com/', icon: <path d="M4 4l16 16M20 4L4 20" /> },
+  { name: 'Instagram', label: 'Instagram @fdscents_08', href: 'https://www.instagram.com/fdscents_08/', icon: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" /></> },
+  { name: 'TikTok', label: 'TikTok @fdscents.pk', href: 'https://www.tiktok.com/@fdscents.pk', icon: <><path d="M14 3v11.5a3.5 3.5 0 11-3.5-3.5" /><path d="M14 3c.3 2.5 2 4.2 5 4.5" /></> },
 ];
 const families = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
 
@@ -68,6 +66,8 @@ export default function Footer() {
               <li><Link to="/support" className="hover:text-white">Customer care</Link></li>
               <li><Link to="/orders" className="hover:text-white">Track an order</Link></li>
               <li><Link to="/cart" className="hover:text-white">Cart</Link></li>
+              <li><Link to="/returns" className="hover:text-white">Return policy</Link></li>
+              <li><Link to="/privacy" className="hover:text-white">Privacy policy</Link></li>
             </ul>
           </div>
           <div>
@@ -84,12 +84,16 @@ export default function Footer() {
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6">
             <div className="flex items-center gap-5">
               {socials.map((s) => (
-                <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} className="text-mist/70 transition hover:text-white">
+                <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} className="text-mist/70 transition hover:text-white">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{s.icon}</svg>
                 </a>
               ))}
             </div>
-            <span className="text-xs text-mist/50">© {new Date().getFullYear()} FD Scents. All rights reserved.</span>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-mist/50">
+              <Link to="/privacy" className="hover:text-white">Privacy policy</Link>
+              <Link to="/returns" className="hover:text-white">Return policy</Link>
+              <span>© {new Date().getFullYear()} FD Scents. All rights reserved.</span>
+            </div>
           </div>
         </div>
       </div>

@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api, money, firstImage, BASE } from '../api.js';
 import { fileToDataUrl } from '../image.js';
 import { METHOD_LABEL, PAY_STATUS } from '../payments.js';
 import { COURIERS } from '../couriers.js';
 import TicketThread from '../components/TicketThread.jsx';
 import BannersAdmin from '../components/BannersAdmin.jsx';
+import EmailAdmin from '../components/EmailAdmin.jsx';
+import SettingsAdmin from '../components/SettingsAdmin.jsx';
+import OrderFilters from '../components/OrderFilters.jsx';
+import { emptyFilter, filterByStatus, filterByTime, isFiltered } from '../orderFilters.js';
 import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
@@ -80,6 +84,7 @@ export default function Admin() {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [tickets, setTickets] = useState([]);
+  const [oFilter, setOFilter] = useState(emptyFilter);
   const [form, setForm] = useState(blank);
   const [editing, setEditing] = useState(null);
   const [msg, setMsg] = useState('');
@@ -181,6 +186,11 @@ export default function Admin() {
   const tabBtn = (t, label) => (
     <button onClick={() => setTab(t)} className={`rounded-full px-5 py-2 text-sm ${tab === t ? 'bg-ink text-mist' : 'border border-ink/25'}`}>{label}</button>
   );
+  // Orders in the chosen time range, how many per status there, and the final list after the status choice.
+  const byTime = useMemo(() => filterByTime(orders, oFilter), [orders, oFilter.range, oFilter.from, oFilter.to]);
+  const statusCounts = useMemo(() => byTime.reduce((c, o) => ({ ...c, [o.status]: (c[o.status] || 0) + 1 }), { all: byTime.length }), [byTime]);
+  const shownOrders = useMemo(() => filterByStatus(byTime, oFilter.status), [byTime, oFilter.status]);
+  const shownValue = shownOrders.filter((o) => !['cancelled', 'returned'].includes(o.status)).reduce((n, o) => n + o.total, 0);
   const awaiting = orders.filter((o) => o.paymentStatus === 'awaiting_verification').length;
 
   return (
@@ -192,6 +202,8 @@ export default function Admin() {
         {tabBtn('orders', `Orders (${orders.length})${awaiting ? ` · ${awaiting} to verify` : ''}`)}
         {tabBtn('tickets', `Tickets (${tickets.filter((t) => t.status !== 'closed').length} open)`)}
         {tabBtn('banners', 'Banners & offers')}
+        {tabBtn('email', 'Email')}
+        {tabBtn('settings', 'Settings')}
       </div>
       {msg && <p className="mt-4 rounded-xl bg-glass px-4 py-3 text-sm" role="status">{msg}</p>}
 
@@ -294,8 +306,13 @@ export default function Admin() {
             <p className="text-sm text-ink/60">Insta World parcels update when a customer opens their order, or here:</p>
             <button className="btn-line !py-2" onClick={syncIW}>Update all Insta World parcels</button>
           </div>
+          <OrderFilters filter={oFilter} onChange={setOFilter} statuses={STATUSES} counts={statusCounts} total={orders.length} shown={shownOrders.length} />
+          {shownOrders.length > 0 && <p className="text-sm text-ink/60">Value of these orders (without cancelled and returned): <b className="text-ink">{money(shownValue)}</b></p>}
           {!orders.length && <p className="text-ink/60">No orders yet.</p>}
-          {orders.map((o) => (
+          {orders.length > 0 && !shownOrders.length && (
+            <p className="rounded-2xl bg-glass px-4 py-3 text-sm">No orders match these filters. {isFiltered(oFilter) && <button type="button" className="underline underline-offset-4" onClick={() => setOFilter(emptyFilter)}>Clear filters</button>}</p>
+          )}
+          {shownOrders.map((o) => (
             <div key={o._id} className="rounded-3xl border border-ink/10 bg-white p-5 shadow-sm text-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div><b>{o.user?.name || 'Deleted user'}</b> · {o.user?.email} · {new Date(o.createdAt).toLocaleString()}</div>
@@ -303,7 +320,7 @@ export default function Admin() {
                   {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
-              <p className="mt-2">{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')} — <b>{money(o.total)}</b></p>
+              <p className="mt-2">{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')} — <b>{money(o.total)}</b>{o.subtotal != null && <span className="text-ink/60"> ({o.deliveryFee ? `incl. ${money(o.deliveryFee)} delivery` : 'free delivery'})</span>}</p>
               <p className="mt-1 text-ink/60">Deliver to {o.shipping?.name}, {o.shipping?.address}, {o.shipping?.city} · {o.shipping?.phone}</p>
               <InstaWorldActions order={o} onChange={patchOrder} onMsg={setMsg} />
               <TrackingEditor key={`${o._id}-${o.trackingNumber}-${o.courier}`} order={o} onSave={saveTracking} />
@@ -322,6 +339,8 @@ export default function Admin() {
         </div>
       )}
       {tab === 'banners' && <BannersAdmin onMsg={setMsg} />}
+      {tab === 'email' && <EmailAdmin onMsg={setMsg} />}
+      {tab === 'settings' && <SettingsAdmin onMsg={setMsg} />}
       {tab === 'tickets' && (
         <div className="mt-8 space-y-5">
           {!tickets.length && <p className="text-ink/60">No tickets yet.</p>}

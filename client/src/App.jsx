@@ -14,6 +14,9 @@ import Profile from './pages/Profile.jsx';
 import Support from './pages/Support.jsx';
 import Orders from './pages/Orders.jsx';
 import PaymentResult from './pages/PaymentResult.jsx';
+import Unsubscribe from './pages/Unsubscribe.jsx';
+import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
+import ReturnPolicy from './pages/ReturnPolicy.jsx';
 import { useSeo } from './seo.js';
 
 // Go back to the top when a new page opens. Typing in the search box
@@ -49,8 +52,11 @@ export default function App() {
           <Route path="/shop" element={<Shop />} />
           <Route path="/product/:id" element={<Product />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/returns" element={<ReturnPolicy />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
           <Route path="/profile" element={<Protected><Profile /></Protected>} />
           <Route path="/orders" element={<Protected><Orders /></Protected>} />
           <Route path="/payment/result/:id" element={<Protected><PaymentResult /></Protected>} />

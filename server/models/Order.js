@@ -11,7 +11,9 @@ const orderSchema = new mongoose.Schema(
         weight: Number, // grams per bottle at the time of the order
       },
     ],
-    total: { type: Number, required: true },
+    subtotal: { type: Number }, // the fragrances only
+    deliveryFee: { type: Number, default: 0 }, // delivery charged on this order (0 = free)
+    total: { type: Number, required: true }, // subtotal + deliveryFee: what the customer pays
     shipping: { name: String, phone: String, address: String, city: String },
     status: { type: String, enum: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'], default: 'pending' },
     paymentMethod: { type: String, enum: ['cod', 'easypaisa', 'jazzcash', 'card', 'paypro'], default: 'cod' },

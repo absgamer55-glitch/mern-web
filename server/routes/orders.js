@@ -2,11 +2,14 @@ const router = require('express').Router();
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Cart = require('../models/Cart');
+const Setting = require('../models/Setting');
 const { protect, adminOnly } = require('../middleware/auth');
 const { getMethods, publicMethods } = require('../payments');
 const safepay = require('../safepay');
 const { COURIERS } = require('../couriers');
 const iw = require('../instaworld');
+const v = require('../validate');
+const limit = require('../rateLimit');
 
 const DEFAULT_WEIGHT_G = 300; // used for old orders/products that have no weight saved
 
@@ -28,17 +31,28 @@ async function itemWeightsKg(order) {
 const clientUrl = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
 
 router.use('/cart', require('./cart')); // the signed-in customer's cart, stored in the database
+router.param('id', v.idParam); // a bad order id in the address is a 404, not a crash
 
 // Which payment methods can be used (public, shown at checkout).
 router.get('/payment-methods', (req, res) => res.json(publicMethods()));
 
 // Place an order. Prices come from the database, never from the browser.
-router.post('/', protect, async (req, res, next) => {
+router.post('/', protect, limit.order, async (req, res, next) => {
   try {
-    const { items, shipping, paymentMethod = 'cod', transactionId, payerNumber } = req.body;
-    if (!Array.isArray(items) || !items.length) return res.status(400).json({ message: 'Your cart is empty' });
-    if (!shipping?.name || !shipping?.phone || !shipping?.address || !shipping?.city)
-      return res.status(400).json({ message: 'Fill in all delivery details' });
+    const body = req.body || {};
+    if (!Array.isArray(body.items) || !body.items.length) return res.status(400).json({ message: 'Your cart is empty' });
+    if (body.items.length > 30) return res.status(400).json({ message: 'Too many different items in one order' });
+    const items = body.items.map((it) => ({ product: v.objectId(it?.product, 'A fragrance in your cart'), qty: v.int(it?.qty, 'Quantity', { min: 1, max: 50, fallback: 1 }) }));
+    const sh = body.shipping || {};
+    const shipping = {
+      name: v.line(sh.name, 'Full name', { required: true, min: 2, max: 80 }),
+      phone: v.phone(sh.phone),
+      address: v.text(sh.address, 'Address', { required: true, min: 6, max: 250 }),
+      city: v.line(sh.city, 'City', { required: true, min: 2, max: 60 }),
+    };
+    const paymentMethod = v.line(body.paymentMethod === undefined ? 'cod' : body.paymentMethod, 'Payment method', { required: true, max: 20 });
+    const transactionId = v.line(body.transactionId, 'Transaction ID', { max: 40 });
+    const payerNumber = v.line(body.payerNumber, 'Payer number', { max: 20 });
 
     const method = getMethods().find((m) => m.id === paymentMethod);
     if (!method || !method.enabled) return res.status(400).json({ message: 'Choose an available payment method' });
@@ -57,16 +71,18 @@ router.post('/', protect, async (req, res, next) => {
     let total = 0;
     for (const it of items) {
       const p = await Product.findById(it.product);
-      const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+      const qty = it.qty;
       if (!p) return res.status(400).json({ message: 'A fragrance in your cart no longer exists' });
       if (p.stock < qty) return res.status(400).json({ message: `${p.name}: only ${p.stock} left` });
       lines.push({ product: p._id, name: p.name, price: p.price, qty, weight: p.weight > 0 ? p.weight : DEFAULT_WEIGHT_G });
       total += p.price * qty;
     }
+    // The delivery charge is decided here on the server (never taken from the browser).
+    const deliveryFee = Setting.feeOf(await Setting.store());
     for (const l of lines) await Product.findByIdAndUpdate(l.product, { $inc: { stock: -l.qty } });
     const order = await Order.create({
-      user: req.user._id, items: lines, total, shipping,
-      paymentMethod: method.id, paymentStatus, transactionId: tid, payerNumber: String(payerNumber || '').trim(),
+      user: req.user._id, items: lines, subtotal: total, deliveryFee, total: total + deliveryFee, shipping,
+      paymentMethod: method.id, paymentStatus, transactionId: tid, payerNumber,
     });
     await Cart.deleteOne({ user: req.user._id }); // the order is placed, so the cart is empty
     res.status(201).json(order);

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useDelivery } from '../useDelivery.js';
 import { api, money } from '../api.js';
 import { payText } from '../payments.js';
 import { useCart } from '../context/CartContext.jsx';
@@ -11,6 +12,8 @@ import { useSeo } from '../seo.js';
 export default function Cart() {
   useSeo({ title: 'Your cart | FD Scents', noindex: true });
   const { items, loading, setQty, remove, clear, total } = useCart();
+  const delivery = useDelivery();
+  const grandTotal = total + delivery.fee; // the server works this out again when the order is placed
   const { user, loading: authLoading } = useAuth();
   const nav = useNavigate();
   const [form, setForm] = useState({ name: user?.name || '', phone: '', address: '', city: '' });
@@ -141,7 +144,7 @@ export default function Cart() {
 
               {wallet && (
                 <div className="space-y-3 rounded-2xl bg-glass/60 p-4 text-sm">
-                  <p>1. Open {sel.label} and send <b>{money(total)}</b> to:</p>
+                  <p>1. Open {sel.label} and send <b>{money(grandTotal)}</b> to:</p>
                   <div className="flex items-center justify-between gap-3 rounded-xl bg-white/70 px-4 py-3">
                     <span>
                       <span className="block text-base font-medium">{sel.account.number}</span>
@@ -156,8 +159,13 @@ export default function Cart() {
               )}
             </fieldset>
 
-            <div className="flex justify-between border-t border-ink/10 pt-4 text-lg"><span>Total</span><span>{money(total)}</span></div>
+            <div className="space-y-1 border-t border-ink/10 pt-4 text-sm text-ink/70">
+              <div className="flex justify-between"><span>Subtotal</span><span>{money(total)}</span></div>
+              <div className="flex justify-between"><span>Delivery</span><span>{delivery.fee ? money(delivery.fee) : 'Free'}</span></div>
+            </div>
+            <div className="flex justify-between border-t border-ink/10 pt-4 text-lg"><span>Total</span><span>{money(grandTotal)}</span></div>
             {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+            <p className="text-xs text-ink/60">Refunds are possible within 48 hours of delivery; after that, orders can be exchanged. See our <Link to="/returns" className="underline">Return policy</Link> and <Link to="/privacy" className="underline">Privacy policy</Link>.</p>
             <button disabled={busy || !sel?.enabled} className="btn-dark w-full">{user ? (busy ? 'Placing order…' : 'Place order') : 'Sign in to order'}</button>
           </form>
         </div>

@@ -56,6 +56,20 @@ function TrackingInfo({ o }) {
   );
 }
 
+// A titled list of orders (Active / Delivered / Cancelled).
+function Group({ title, hint, list, render, empty }) {
+  if (!list.length && !empty) return null;
+  return (
+    <section className="mt-10">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h2 className="font-display text-2xl sm:text-3xl">{title} <span className="text-base text-ink/50">({list.length})</span></h2>
+        {hint && <span className="text-sm text-ink/50">{hint}</span>}
+      </div>
+      {!list.length ? <p className="mt-4 text-ink/60">{empty}</p> : <div className="mt-5 space-y-5">{list.map(render)}</div>}
+    </section>
+  );
+}
+
 export default function Orders() {
   useSeo({ title: 'Your orders | FD Scents', noindex: true });
   const [orders, setOrders] = useState([]);
@@ -92,6 +106,42 @@ export default function Orders() {
       });
   }, [state]);
 
+  const active = orders.filter((o) => ['pending', 'confirmed', 'shipped'].includes(o.status));
+  const delivered = orders.filter((o) => o.status === 'delivered');
+  const closed = orders.filter((o) => ['cancelled', 'returned'].includes(o.status));
+
+  const renderOrder = (o, compact) => (
+    <article key={o._id} className={`rounded-3xl border border-ink/10 p-5 shadow-sm text-sm ${compact ? 'bg-white/60' : 'bg-white'}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="font-display text-xl">Order {shortId(o._id)}</h3>
+          <p className="text-ink/60">Placed {new Date(o.createdAt).toLocaleDateString()}</p>
+        </div>
+        <b className="text-lg">{money(o.total)}</b>
+      </div>
+      {!compact && <div className="mt-5"><Progress status={o.status} /></div>}
+      {compact && <p className="mt-2"><span className="rounded-full bg-glass px-3 py-1 capitalize">{o.status}</span></p>}
+      <ul className="mt-5 divide-y divide-ink/10 border-y border-ink/10">
+        {o.items.map((i, k) => (
+          <li key={k} className="flex justify-between py-2"><span>{i.name} × {i.qty}</span><span>{money(i.price * i.qty)}</span></li>
+        ))}
+        {o.subtotal != null && <li className="flex justify-between py-2 text-ink/70"><span>Delivery</span><span>{o.deliveryFee ? money(o.deliveryFee) : 'Free'}</span></li>}
+      </ul>
+      <p className="mt-3">Payment: <b>{payText(o)}</b></p>
+      {o.paymentMethod === 'card' && o.paymentStatus !== 'paid' && o.status !== 'cancelled' && (
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button onClick={() => payNow(o)} className="btn-dark !py-2">Pay now</button>
+          <button onClick={() => check(o)} className="btn-line !py-2">I already paid, check status</button>
+        </div>
+      )}
+      {!compact && <TrackingInfo o={o} />}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-ink/60">
+        <span>Deliver to {o.shipping?.name}, {o.shipping?.address}, {o.shipping?.city}</span>
+        <Link to={`/support?order=${o._id}`} className="text-ink underline underline-offset-4">Get help with this order</Link>
+      </div>
+    </article>
+  );
+
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
       <Eyebrow className="mb-4">Tracking</Eyebrow>
@@ -103,37 +153,13 @@ export default function Orders() {
       )}
 
       {note && <p className="mt-6 rounded-xl bg-glass px-4 py-3 text-sm" role="status">{note}</p>}
-      <div className="mt-8 space-y-5">
-        {orders.map((o) => (
-          <article key={o._id} className="rounded-3xl border border-ink/10 bg-white p-5 shadow-sm text-sm">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="font-display text-xl">Order {shortId(o._id)}</h2>
-                <p className="text-ink/60">Placed {new Date(o.createdAt).toLocaleDateString()}</p>
-              </div>
-              <b className="text-lg">{money(o.total)}</b>
-            </div>
-            <div className="mt-5"><Progress status={o.status} /></div>
-            <ul className="mt-5 divide-y divide-ink/10 border-y border-ink/10">
-              {o.items.map((i, k) => (
-                <li key={k} className="flex justify-between py-2"><span>{i.name} × {i.qty}</span><span>{money(i.price * i.qty)}</span></li>
-              ))}
-            </ul>
-            <p className="mt-3">Payment: <b>{payText(o)}</b></p>
-            {o.paymentMethod === 'card' && o.paymentStatus !== 'paid' && o.status !== 'cancelled' && (
-              <div className="mt-3 flex flex-wrap gap-3">
-                <button onClick={() => payNow(o)} className="btn-dark !py-2">Pay now</button>
-                <button onClick={() => check(o)} className="btn-line !py-2">I already paid, check status</button>
-              </div>
-            )}
-            <TrackingInfo o={o} />
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-ink/60">
-              <span>Deliver to {o.shipping?.name}, {o.shipping?.address}, {o.shipping?.city}</span>
-              <Link to={`/support?order=${o._id}`} className="text-ink underline underline-offset-4">Get help with this order</Link>
-            </div>
-          </article>
-        ))}
-      </div>
+      {state === 'ok' && orders.length > 0 && (
+        <>
+          <Group title="Active orders" hint="On their way to you" list={active} empty="No active orders right now." render={(o) => renderOrder(o, false)} />
+          <Group title="Delivered" hint="Already with you" list={delivered} render={(o) => renderOrder(o, true)} />
+          {closed.length > 0 && <Group title="Cancelled & returned" list={closed} render={(o) => renderOrder(o, true)} />}
+        </>
+      )}
     </div>
   );
 }

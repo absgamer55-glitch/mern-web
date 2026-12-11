@@ -8,7 +8,7 @@ import { useSeo } from '../seo.js';
 export default function Profile() {
   useSeo({ title: 'Your profile | FD Scents', noindex: true });
   const { user, updateUser } = useAuth();
-  const [info, setInfo] = useState({ name: user.name, email: user.email });
+  const [info, setInfo] = useState({ name: user.name, email: user.email, marketingOptIn: !!user.marketingOptIn });
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' });
   const [infoMsg, setInfoMsg] = useState({ type: '', text: '' });
   const [pwMsg, setPwMsg] = useState({ type: '', text: '' });
@@ -47,8 +47,12 @@ export default function Profile() {
       <div className="mt-12 grid gap-12 md:grid-cols-2">
         <form onSubmit={saveInfo} className="space-y-4">
           <h2 className="font-display text-2xl">Your details</h2>
-          <div><label className="label" htmlFor="pname">Full name</label><input id="pname" className="field" value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} required /></div>
-          <div><label className="label" htmlFor="pemail">Email</label><input id="pemail" type="email" className="field" value={info.email} onChange={(e) => setInfo({ ...info, email: e.target.value })} required /></div>
+          <div><label className="label" htmlFor="pname">Full name</label><input id="pname" className="field" maxLength={80} value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} required /></div>
+          <div><label className="label" htmlFor="pemail">Email</label><input id="pemail" type="email" className="field" maxLength={254} value={info.email} onChange={(e) => setInfo({ ...info, email: e.target.value })} required /></div>
+          <label className="flex cursor-pointer items-start gap-3 text-sm text-ink/80">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#14100F]" checked={info.marketingOptIn} onChange={(e) => setInfo({ ...info, marketingOptIn: e.target.checked })} />
+            <span>Email me about new fragrances, offers and sales.</span>
+          </label>
           {msg(infoMsg)}
           <button className="btn-dark">Save details</button>
         </form>
@@ -56,7 +60,7 @@ export default function Profile() {
         <form onSubmit={savePw} className="space-y-4">
           <h2 className="font-display text-2xl">Change password</h2>
           <div><label className="label" htmlFor="cur">Current password</label><input id="cur" type="password" className="field" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required /></div>
-          <div><label className="label" htmlFor="new">New password</label><input id="new" type="password" minLength={6} className="field" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required /></div>
+          <div><label className="label" htmlFor="new">New password</label><input id="new" type="password" minLength={8} maxLength={72} className="field" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required /></div>
           {msg(pwMsg)}
           <button className="btn-dark">Change password</button>
         </form>

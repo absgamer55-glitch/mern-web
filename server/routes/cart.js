@@ -2,8 +2,10 @@ const router = require('express').Router();
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const { protect } = require('../middleware/auth');
+const v = require('../validate');
 
 router.use(protect);
+router.param('product', v.idParam);
 
 // The cart as the website needs it: product details + quantity.
 async function view(userId) {
@@ -39,10 +41,10 @@ router.get('/', async (req, res, next) => {
 
 router.post('/items', async (req, res, next) => {
   try {
-    const p = await Product.findById(req.body.product).select('stock');
+    const p = await Product.findById(v.objectId(req.body.product, 'Fragrance')).select('stock');
     if (!p) return res.status(404).json({ message: 'Fragrance not found' });
     if (p.stock < 1) return res.status(400).json({ message: 'This fragrance is sold out' });
-    const add = Math.max(1, parseInt(req.body.qty, 10) || 1);
+    const add = v.int(req.body.qty, 'Quantity', { min: 1, max: 50, fallback: 1 });
 
     const cart = (await Cart.findOne({ user: req.user._id })) || new Cart({ user: req.user._id, items: [] });
     const line = cart.items.find((i) => String(i.product) === String(p._id));
@@ -59,7 +61,7 @@ router.put('/items/:product', async (req, res, next) => {
     const cart = await Cart.findOne({ user: req.user._id });
     const line = cart?.items.find((i) => String(i.product) === String(req.params.product));
     if (!p || !line) return res.status(404).json({ message: 'That item is not in your cart' });
-    line.qty = Math.min(Math.max(1, parseInt(req.body.qty, 10) || 1), Math.max(p.stock, 1));
+    line.qty = Math.min(v.int(req.body.qty, 'Quantity', { min: 1, max: 50, fallback: 1 }), Math.max(p.stock, 1));
     await cart.save();
     res.json(await view(req.user._id));
   } catch (e) { next(e); }

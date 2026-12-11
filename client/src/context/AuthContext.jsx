@@ -18,7 +18,7 @@ export function AuthProvider({ children }) {
 
   const finish = (d) => { localStorage.setItem('token', d.token); setUser(d.user); return d.user; };
   const login = async (email, password) => finish(await api('/auth/login', { method: 'POST', body: { email, password } }));
-  const register = async (name, email, password) => finish(await api('/auth/register', { method: 'POST', body: { name, email, password } }));
+  const register = async (name, email, password, marketingOptIn = false) => finish(await api('/auth/register', { method: 'POST', body: { name, email, password, marketingOptIn } }));
   const logout = () => { localStorage.removeItem('token'); setUser(null); };
 
   return <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser: setUser }}>{children}</AuthContext.Provider>;
