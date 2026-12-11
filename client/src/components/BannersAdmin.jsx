@@ -93,7 +93,7 @@ export default function BannersAdmin({ onMsg }) {
 
   return (
     <div className="mt-8">
-      <form onSubmit={save} className="space-y-6 rounded-3xl border border-ink/10 bg-white p-5 shadow-sm sm:p-6">
+      <form onSubmit={save} className="space-y-6 rounded-3xl border border-ink/10 bg-surface p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl">{editing ? 'Edit banner' : 'Add banner or offer'}</h2>
           {!editing && (
@@ -142,12 +142,12 @@ export default function BannersAdmin({ onMsg }) {
               </label>
               <input className="field !w-72 max-w-full" placeholder="or paste an image link (https://…)" value={urlInput} onChange={(e) => setUrlInput(e.target.value)} aria-label="Image link" />
               <button type="button" className="btn-line" onClick={addUrl}>Add link</button>
-              {img.preview && <button type="button" className="text-sm text-red-700 underline" onClick={removeImg}>Remove photo</button>}
+              {img.preview && <button type="button" className="text-sm text-red-400 underline" onClick={removeImg}>Remove photo</button>}
             </div>
           </section>
         )}
 
-        <div className={`rounded-2xl px-5 py-4 text-sm ${t.bg} ${t.dark ? 'text-white' : 'text-ink'}`}>
+        <div className={`rounded-2xl px-5 py-4 text-sm ${t.bg} ${t.dark ? 'text-ivory' : 'text-night'}`}>
           <span className="text-xs uppercase tracking-[0.25em] opacity-75">Preview{form.eyebrow ? ` · ${form.eyebrow}` : ''}</span>
           <p className="mt-1 font-display text-xl">{form.title.replace(/\*/g, '') || 'Your title appears here'}</p>
           {form.subtitle && <p className="mt-1 opacity-85">{form.subtitle}</p>}
@@ -178,7 +178,7 @@ export default function BannersAdmin({ onMsg }) {
                   <td className="space-x-4 text-right">
                     <button className="underline" onClick={() => toggle(b)}>{b.active ? 'Hide' : 'Show'}</button>
                     <button className="underline" onClick={() => edit(b)}>Edit</button>
-                    <button className="text-red-700 underline" onClick={() => del(b)}>Delete</button>
+                    <button className="text-red-400 underline" onClick={() => del(b)}>Delete</button>
                   </td>
                 </tr>
               );

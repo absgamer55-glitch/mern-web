@@ -32,7 +32,7 @@ export const bannerImage = (b) =>
 
 // Colours for each tone. Full class names are written out so Tailwind keeps them.
 export const TONES = {
-  cream: { label: 'Cream', dark: false, color: '#D9A03B', bg: 'bg-gradient-to-br from-[#F8EADF] via-[#F2DDCB] to-[#E6CBB0]', em: '' },
+  cream: { label: 'Ivory', dark: false, color: '#B8791F', bg: 'bg-gradient-to-br from-[#F8EADF] via-[#F2DDCB] to-[#E6CBB0]', em: '[&_em]:!text-[#8F5E1C]' },
   plum: { label: 'Plum', dark: true, color: '#C98F86', bg: 'bg-gradient-to-br from-[#240A28] via-[#5A1D60] to-[#C58BCB]', em: '[&_em]:!text-[#E7B4EC]' },
   dark: { label: 'Dark', dark: true, color: '#E0B35A', bg: 'bg-gradient-to-br from-[#14100F] via-[#2B1E15] to-[#5C4025]', em: '[&_em]:!text-gold' },
   gold: { label: 'Gold', dark: false, color: '#94682A', bg: 'bg-gradient-to-br from-[#C99A4B] via-[#E0B35A] to-[#F3D9A0]', em: '[&_em]:!text-plum' },

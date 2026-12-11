@@ -111,7 +111,7 @@ export default function Product() {
               <span>{rating.avg.toFixed(1)} · {rating.count} review{rating.count === 1 ? '' : 's'}</span>
             </a>
           )}
-          <p className="mt-3 text-2xl font-semibold text-resin">{money(p.price)}{p.oldPrice > p.price && <> <s className="text-base text-ink/40">{money(p.oldPrice)}</s> <span className="ml-1 rounded-full bg-ink px-2.5 py-1 align-middle text-xs font-medium text-white">Save {Math.round((1 - p.price / p.oldPrice) * 100)}%</span></>}</p>
+          <p className="mt-3 text-2xl font-semibold text-resin">{money(p.price)}{p.oldPrice > p.price && <> <s className="text-base text-ink/40">{money(p.oldPrice)}</s> <span className="ml-1 rounded-full bg-ink px-2.5 py-1 align-middle text-xs font-medium text-mist">Save {Math.round((1 - p.price / p.oldPrice) * 100)}%</span></>}</p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <div className="flex items-center rounded-full border border-ink/15 bg-white shadow-sm">

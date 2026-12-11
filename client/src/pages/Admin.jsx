@@ -233,7 +233,7 @@ export default function Admin() {
                     <div key={i} className="overflow-hidden rounded-2xl border border-ink/15 bg-white/50">
                       <div className="relative">
                         <img src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full object-cover" />
-                        {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-xs text-white">Cover</span>}
+                        {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-xs text-mist">Cover</span>}
                       </div>
                       <div className="flex justify-between gap-2 px-3 py-2 text-xs">
                         {i !== 0 ? <button type="button" className="underline" onClick={() => makeCover(i)}>Make cover</button> : <span />}

@@ -72,7 +72,7 @@ export default function Reviews({ productId, onSummary }) {
       <h2 className="font-display text-3xl md:text-4xl">What customers <em>say</em></h2>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[18rem_1fr] lg:gap-14">
-        <aside className="self-start rounded-3xl bg-white shadow-sm p-6">
+        <aside className="self-start rounded-3xl bg-surface shadow-sm p-6">
           <div className="flex items-end gap-3">
             <span className="font-display text-6xl leading-none">{data.count ? data.avg.toFixed(1) : '–'}</span>
             <span className="pb-1 text-sm text-ink/60">out of 5</span>
@@ -94,7 +94,7 @@ export default function Reviews({ productId, onSummary }) {
 
         <div>
           {user ? (
-            <form onSubmit={submit} className="rounded-3xl bg-white shadow-sm p-5 sm:p-6">
+            <form onSubmit={submit} className="rounded-3xl bg-surface shadow-sm p-5 sm:p-6">
               <h3 className="font-display text-xl">{mine ? 'Your review' : 'Write a review'}</h3>
               <div className="mt-3"><StarPicker value={rating} onChange={setRating} /></div>
               <label className="label mt-4" htmlFor="review-text">Your thoughts (optional)</label>
@@ -106,7 +106,7 @@ export default function Reviews({ productId, onSummary }) {
               </div>
             </form>
           ) : (
-            <p className="rounded-3xl bg-white shadow-sm p-5 sm:p-6">
+            <p className="rounded-3xl bg-surface shadow-sm p-5 sm:p-6">
               <Link to="/login" state={{ from: pathname }} className="underline underline-offset-4">Sign in</Link> to write a review.
             </p>
           )}
@@ -123,7 +123,7 @@ export default function Reviews({ productId, onSummary }) {
                   {r.verified && <span className="rounded-full bg-glass px-2 py-0.5 text-xs">Verified buyer</span>}
                   <span className="text-sm text-ink/50">{new Date(r.createdAt).toLocaleDateString()}</span>
                   {user?.role === 'admin' && !(mine && r._id === mine._id) && (
-                    <button onClick={() => remove(r)} className="ml-auto text-xs text-red-700 underline">Delete</button>
+                    <button onClick={() => remove(r)} className="ml-auto text-xs text-red-400 underline">Delete</button>
                   )}
                 </div>
                 {r.comment && <p className="mt-2 whitespace-pre-line text-ink/80">{r.comment}</p>}

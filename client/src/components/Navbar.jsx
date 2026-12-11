@@ -9,6 +9,7 @@ import Bottle from './Bottle.jsx';
 import Logo from './Logo.jsx';
 import { SmartLink } from './Offers.jsx';
 import { useBanners } from '../banners.js';
+import { useDelivery } from '../useDelivery.js';
 
 const Truck = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -50,16 +51,32 @@ export default function Navbar() {
   const top = found ? found.items.slice(0, 6) : [];
   const dropRef = useRef(null);
 
-  // Top strip: "Pay on delivery" first, then any offers from Admin > Banners, one at a time.
-  const strips = useBanners().filter((b) => b.placement === 'strip');
-  const [stripI, setStripI] = useState(0);
-  const stripCount = strips.length + 1;
-  useEffect(() => {
-    if (stripCount < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setStripI((c) => (c + 1) % stripCount), 4500);
-    return () => clearInterval(t);
-  }, [stripCount]);
-  const strip = stripI % stripCount === 0 ? null : strips[(stripI % stripCount) - 1];
+  // Top strip: a slow sideways-scrolling line of messages. Our own lines first, then any offers from Admin > Banners.
+  const delivery = useDelivery();
+  const offers = useBanners().filter((b) => b.placement === 'strip');
+  const marquee = [
+    <><Truck /> Pay on delivery on every order</>,
+    delivery.loaded && (delivery.fee ? <>Delivery {money(delivery.fee)} on every order</> : <>Free delivery on every order</>),
+    <>Luxury perfumes, delivered across Pakistan</>,
+    ...offers.map((o) => (
+      <>
+        <b className="font-medium">{o.title}</b>{o.subtitle ? <span className="opacity-75"> — {o.subtitle}</span> : null}
+        {o.link && <SmartLink to={o.link} className="ml-3 whitespace-nowrap font-semibold text-gold underline underline-offset-4 hover:text-ivory">{o.cta || 'Shop now'}</SmartLink>}
+      </>
+    )),
+  ].filter(Boolean);
+  // The line is repeated so there is always something on screen; the second copy is for the endless loop only.
+  const repeats = Math.max(2, Math.ceil(6 / marquee.length));
+  const group = (hidden) => (
+    <div className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
+      {Array.from({ length: repeats }).flatMap((_, r) => marquee.map((node, i) => (
+        <span key={`${r}-${i}`} className="flex items-center gap-3 whitespace-nowrap px-6">
+          <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-gold" />
+          {node}
+        </span>
+      )))}
+    </div>
+  );
 
   useEffect(() => { setMobile(false); setDrop(false); setSearch(false); }, [pathname]);
   useEffect(() => {
@@ -111,15 +128,11 @@ export default function Navbar() {
   return (
     <>
     <header className="sticky top-0 z-30">
-      <div className="flex min-h-10 items-center justify-center gap-3 bg-gradient-to-r from-[#14100F] via-[#34123A] to-[#14100F] px-5 py-2.5 text-center text-xs text-white sm:text-sm" aria-live="polite">
-        {strip ? (
-          <>
-            <span><b className="font-medium">{strip.title}</b>{strip.subtitle ? <span className="opacity-75"> — {strip.subtitle}</span> : null}</span>
-            {strip.link && <SmartLink to={strip.link} className="whitespace-nowrap underline underline-offset-4 hover:text-gold">{strip.cta || 'Shop now'}</SmartLink>}
-          </>
-        ) : (
-          <><Truck /> Pay on delivery on every order</>
-        )}
+      <div className="marquee overflow-hidden border-b border-gold/20 bg-gradient-to-r from-[#080605] via-[#1B130C] to-[#080605] py-2.5 text-xs text-ivory sm:text-sm" role="region" aria-label="Announcements">
+        <div className="marquee-track" style={{ animationDuration: `${Math.max(30, marquee.length * repeats * 9)}s` }}>
+          {group(false)}
+          {group(true)}
+        </div>
       </div>
       <div className="border-b border-ink/5 bg-white/80 shadow-[0_8px_30px_-20px_rgba(20,16,15,.35)] backdrop-blur-xl">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 py-3 sm:px-5 sm:py-4">
@@ -186,7 +199,7 @@ export default function Navbar() {
               </form>
 
               {q.trim() && (
-                <div id="search-results" role="listbox" className="mt-3 max-h-[60vh] overflow-y-auto rounded-2xl border border-ink/10 bg-white/80 shadow-lg">
+                <div id="search-results" role="listbox" className="mt-3 max-h-[60vh] overflow-y-auto rounded-2xl border border-ink/10 bg-white/95 shadow-lg">
                   {found?.closest && top.length > 0 && <p className="bg-glass/60 px-4 py-2 text-xs">No exact match for “{q.trim()}”. Closest fragrances:</p>}
                   {found && !found.closest && found.fuzzy && <p className="bg-glass/60 px-4 py-2 text-xs">Showing closest matches for “{q.trim()}”.</p>}
                   {top.map((p, idx) => (
@@ -231,7 +244,7 @@ export default function Navbar() {
           </div>
 
           {user ? (
-            <Link to="/profile" className="m-5 mb-2 flex items-center gap-4 rounded-2xl bg-white/55 p-4">
+            <Link to="/profile" className="m-5 mb-2 flex items-center gap-4 rounded-2xl bg-white/70 p-4">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-lg text-white">{user.name.charAt(0).toUpperCase()}</span>
               <span className="min-w-0">
                 <span className="block truncate font-medium">{user.name}</span>
@@ -239,7 +252,7 @@ export default function Navbar() {
               </span>
             </Link>
           ) : (
-            <div className="m-5 mb-2 rounded-2xl bg-white/55 p-4">
+            <div className="m-5 mb-2 rounded-2xl bg-white/70 p-4">
               <p className="text-sm text-ink/70">Sign in to track your orders and contact customer care.</p>
               <div className="mt-3 flex gap-3">
                 <Link to="/login" className="btn-line flex-1 !py-2.5">Sign in</Link>
