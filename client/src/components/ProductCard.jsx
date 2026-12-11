@@ -33,7 +33,7 @@ export default function ProductCard({ p, wide = false }) {
           </div>
         </Link>
         <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1.5 sm:left-3 sm:top-3">
-          {sale > 0 && <span className="rounded-full bg-gradient-to-r from-[#D9A03B] to-[#B8791F] px-2.5 py-1 text-[11px] font-semibold text-white shadow">-{sale}%</span>}
+          {sale > 0 && <span className="pulse-soft shine rounded-full bg-gradient-to-r from-[#D9A03B] to-[#B8791F] px-2.5 py-1 text-[11px] font-semibold text-white shadow">-{sale}%</span>}
           {soldOut && <span className="rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-semibold text-white">Sold out</span>}
         </div>
         <button

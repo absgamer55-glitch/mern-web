@@ -101,7 +101,7 @@ export default function Navbar() {
   }, [mobile]);
 
   const link = ({ isActive }) =>
-    `rounded-full px-4 py-2 text-[15px] font-medium transition ${isActive ? 'bg-ink text-white' : 'text-ink/75 hover:bg-ink/5 hover:text-ink'}`;
+    `rounded-full px-4 py-2 text-[15px] font-medium transition ${isActive ? 'bg-white text-night' : 'text-white/80 hover:bg-white/10 hover:text-white'}`;
   const signOut = () => { logout(); setMobile(false); nav('/'); };
   const doSearch = (e) => {
     e.preventDefault();
@@ -134,7 +134,7 @@ export default function Navbar() {
           {group(true)}
         </div>
       </div>
-      <div className="border-b border-ink/5 bg-white/80 shadow-[0_8px_30px_-20px_rgba(20,16,15,.35)] backdrop-blur-xl">
+      <div className="border-b border-gold/20 bg-[#14100F]/95 text-white shadow-[0_8px_30px_-20px_rgba(20,16,15,.6)] backdrop-blur-xl">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 py-3 sm:px-5 sm:py-4">
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <button className="justify-self-start p-1 md:hidden" onClick={() => setMobile(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={mobile}>
@@ -143,7 +143,7 @@ export default function Navbar() {
             </svg>
           </button>
 
-          <Link to="/" aria-label="FD Scents home"><Logo /></Link>
+          <Link to="/" aria-label="FD Scents home"><Logo light /></Link>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-3">
             <Link to="/cart" className="relative p-1.5" aria-label={`Cart, ${count} items`}>
@@ -155,19 +155,19 @@ export default function Navbar() {
               )}
             </Link>
             <button onClick={() => setSearch((s) => !s)} aria-label="Search" aria-expanded={search}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-ink/5 sm:h-10 sm:w-10 transition hover:bg-ink/10">
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white sm:h-10 sm:w-10 transition hover:bg-white/20">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
             </button>
 
             {user ? (
               <div className="relative hidden md:block" ref={dropRef}>
                 <button onClick={() => setDrop((d) => !d)} className="flex items-center gap-2" aria-haspopup="menu" aria-expanded={drop}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-base sm:h-11 sm:w-11 font-medium text-white">{user.name.charAt(0).toUpperCase()}</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-base sm:h-11 sm:w-11 font-medium text-night">{user.name.charAt(0).toUpperCase()}</span>
                   <span className="text-[15px]">{user.name.split(' ')[0]}</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
                 </button>
                 {drop && (
-                  <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-ink/5 bg-white py-2 text-sm shadow-lift" role="menu">
+                  <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-ink/5 bg-white py-2 text-sm text-ink shadow-lift" role="menu">
                     <Link to="/profile" className="block px-4 py-2 hover:bg-white/60">My profile</Link>
                     <Link to="/orders" className="block px-4 py-2 hover:bg-white/60">My orders</Link>
                     <Link to="/support" className="block px-4 py-2 hover:bg-white/60">Customer care</Link>
@@ -178,28 +178,28 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="hidden items-center gap-3 md:flex">
-                <Link to="/login" className="text-[15px]">Sign in</Link>
-                <Link to="/register" className="btn-dark !px-5 !py-2.5">Sign up</Link>
+                <Link to="/login" className="text-[15px] text-white hover:text-gold">Sign in</Link>
+                <Link to="/register" className="btn bg-white text-night hover:bg-gold !px-5 !py-2.5">Sign up</Link>
               </div>
             )}
           </div>
         </div>
 
         {search && (
-          <div className="border-t border-ink/10">
+          <div className="border-t border-white/10">
             <div className="mx-auto max-w-6xl px-5 py-3">
               <form onSubmit={doSearch} role="search" className="flex gap-3">
                 <input
-                  autoFocus className="field" placeholder="Search by name, family or notes" value={q}
+                  autoFocus className="field !text-ink" placeholder="Search by name, family or notes" value={q}
                   onChange={(e) => { setQ(e.target.value); setActive(-1); }} onKeyDown={onKey}
                   role="combobox" aria-expanded={!!q.trim()} aria-controls="search-results" aria-label="Search fragrances"
                   aria-activedescendant={active >= 0 ? `sr-${active}` : undefined}
                 />
-                <button className="btn-dark !py-2.5">Search</button>
+                <button className="btn bg-white text-night hover:bg-gold !py-2.5">Search</button>
               </form>
 
               {q.trim() && (
-                <div id="search-results" role="listbox" className="mt-3 max-h-[60vh] overflow-y-auto rounded-2xl border border-ink/10 bg-white/95 shadow-lg">
+                <div id="search-results" role="listbox" className="mt-3 max-h-[60vh] overflow-y-auto rounded-2xl border border-ink/10 bg-white/95 text-ink shadow-lg">
                   {found?.closest && top.length > 0 && <p className="bg-glass/60 px-4 py-2 text-xs">No exact match for “{q.trim()}”. Closest fragrances:</p>}
                   {found && !found.closest && found.fuzzy && <p className="bg-glass/60 px-4 py-2 text-xs">Showing closest matches for “{q.trim()}”.</p>}
                   {top.map((p, idx) => (

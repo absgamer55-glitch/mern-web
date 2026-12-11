@@ -86,18 +86,18 @@ function Hero({ slides }) {
 
   return (
     <section
-      className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5"
+      className="w-full"
       aria-roledescription="carousel" aria-label="Featured"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
     >
-      <div className={`relative overflow-hidden rounded-[2rem] shadow-lift transition-colors sm:rounded-[2.75rem] ${s.bg}`}>
-        <span aria-hidden="true" className={`pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full blur-3xl ${s.dark ? 'bg-white/10' : 'bg-white/60'}`} />
-        <span aria-hidden="true" className={`pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full blur-3xl ${s.dark ? 'bg-gold/20' : 'bg-gold/25'}`} />
+      <div className={`relative w-full overflow-hidden rounded-none transition-colors ${s.bg}`}>
+        <span aria-hidden="true" className={`pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full blur-3xl blob-drift ${s.dark ? 'bg-white/10' : 'bg-white/60'}`} />
+        <span aria-hidden="true" className={`pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full blur-3xl blob-drift-rev ${s.dark ? 'bg-gold/20' : 'bg-gold/25'}`} />
         {s.image && (
-          <img src={s.image} alt="" className="hidden object-cover md:absolute md:inset-y-0 md:right-0 md:block md:h-full md:w-[55%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
+          <img src={s.image} alt="" decoding="async" fetchpriority="high" className="kenburns hidden object-cover md:absolute md:inset-y-0 md:right-0 md:block md:h-full md:w-[55%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
         )}
-        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-6 pb-8 pt-8 md:min-h-[26rem] md:grid-cols-2 md:px-10 md:py-10">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-6 pb-8 pt-8 md:min-h-[26rem] md:grid-cols-2 md:px-10 md:py-10">
           <div key={`t${i}`} className={`fade-in ${s.dark ? 'text-white' : 'text-ink'}`}>
             <Eyebrow className="max-w-sm">{s.eyebrow}</Eyebrow>
             <h1 className={`mt-5 font-display text-[2.3rem] leading-[1.05] sm:text-5xl md:text-6xl ${s.emColor || ''}`}>{s.title}</h1>

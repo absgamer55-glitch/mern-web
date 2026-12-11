@@ -45,7 +45,7 @@ export default function BannersAdmin({ onMsg }) {
     e.target.value = '';
     if (!f) return;
     setBusy(true); onMsg('');
-    try { const url = await fileToDataUrl(f, 1400, 0.82); setImg({ touched: true, value: url, preview: url }); }
+    try { const url = await fileToDataUrl(f, 2400, 0.92); setImg({ touched: true, value: url, preview: url }); }
     catch (err) { onMsg(err.message); }
     setBusy(false);
   };

@@ -32,10 +32,10 @@ export const bannerImage = (b) =>
 
 // Colours for each tone. Full class names are written out so Tailwind keeps them.
 export const TONES = {
-  cream: { label: 'Ivory', dark: false, color: '#B8791F', bg: 'bg-gradient-to-br from-[#F8EADF] via-[#F2DDCB] to-[#E6CBB0]', em: '[&_em]:!text-[#8F5E1C]' },
+  cream: { label: 'Wine', dark: true, color: '#E0527F', bg: 'bg-gradient-to-br from-[#16060D] via-[#4A0E2E] to-[#8A1546]', em: '[&_em]:!text-[#F6D58E]' },
   plum: { label: 'Plum', dark: true, color: '#C98F86', bg: 'bg-gradient-to-br from-[#240A28] via-[#5A1D60] to-[#C58BCB]', em: '[&_em]:!text-[#E7B4EC]' },
   dark: { label: 'Dark', dark: true, color: '#E0B35A', bg: 'bg-gradient-to-br from-[#14100F] via-[#2B1E15] to-[#5C4025]', em: '[&_em]:!text-gold' },
-  gold: { label: 'Gold', dark: false, color: '#94682A', bg: 'bg-gradient-to-br from-[#C99A4B] via-[#E0B35A] to-[#F3D9A0]', em: '[&_em]:!text-plum' },
+  gold: { label: 'Bronze gold', dark: true, color: '#E0B35A', bg: 'bg-gradient-to-br from-[#140D05] via-[#4A3010] to-[#8C6220]', em: '[&_em]:!text-[#FFE3A3]' },
 };
 
 // "Winter sale *30% off*" -> the words between stars are shown in italics.
