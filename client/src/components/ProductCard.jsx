@@ -20,11 +20,11 @@ export default function ProductCard({ p, wide = false }) {
   };
 
   return (
-    <div className={`group rounded-[1.75rem] border border-ink/5 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${wide ? 'p-1 sm:p-1.5 lg:p-1' : 'p-2 sm:p-3 lg:p-2'}`}>
+    <div className={`group rounded-[1.75rem] border border-ink/5 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${wide ? 'p-1 sm:p-1.5' : 'p-2 sm:p-3'}`}>
       <div className="relative">
         <Link to={`/product/${p._id}`} className="block" aria-label={p.name}>
           <div
-            className={`flex ${wide ? 'aspect-[4/5] lg:aspect-square' : 'aspect-square'} items-center justify-center overflow-hidden rounded-[1.25rem] ${firstImage(p) ? '' : 'p-4 sm:p-8 lg:p-5'}`}
+            className={`flex ${wide ? 'aspect-[4/5]' : 'aspect-square'} items-center justify-center overflow-hidden rounded-[1.25rem] ${firstImage(p) ? '' : 'p-4 sm:p-8'}`}
             style={{ background: `linear-gradient(160deg, ${p.color}55, ${p.color}18)` }}
           >
             {firstImage(p)
@@ -33,7 +33,7 @@ export default function ProductCard({ p, wide = false }) {
           </div>
         </Link>
         <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1.5 sm:left-3 sm:top-3">
-          {sale > 0 && <span className="pulse-soft shine rounded-full bg-gradient-to-r from-[#D9A03B] to-[#B8791F] px-2.5 py-1 text-[11px] font-semibold text-white shadow">-{sale}%</span>}
+          {sale > 0 && <span className="rounded-full bg-gradient-to-r from-[#D9A03B] to-[#B8791F] px-2.5 py-1 text-[11px] font-semibold text-white shadow">-{sale}%</span>}
           {soldOut && <span className="rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-semibold text-white">Sold out</span>}
         </div>
         <button
@@ -46,10 +46,10 @@ export default function ProductCard({ p, wide = false }) {
         </button>
       </div>
 
-      <div className={`mt-3 flex items-end justify-between gap-2 pb-1 sm:mt-4 sm:gap-3 lg:mt-3 ${wide ? 'px-2 sm:px-3' : 'px-1'}`}>
+      <div className={`mt-3 flex items-end justify-between gap-2 pb-1 sm:mt-4 sm:gap-3 ${wide ? 'px-2 sm:px-3' : 'px-1'}`}>
         <Link to={`/product/${p._id}`} className="min-w-0">
           <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 sm:text-[11px]">{p.family}</span>
-          <h3 className="mt-0.5 truncate font-display text-base leading-tight sm:text-xl lg:text-lg">{p.name}</h3>
+          <h3 className="mt-0.5 truncate font-display text-base leading-tight sm:text-xl">{p.name}</h3>
           <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-sm">
             <b className="font-semibold">{money(p.price)}</b>
             {sale > 0 && <s className="text-xs text-ink/40">{money(p.oldPrice)}</s>}
@@ -58,7 +58,7 @@ export default function ProductCard({ p, wide = false }) {
         </Link>
         <button
           disabled={soldOut} onClick={quickAdd} aria-label={`Add ${p.name} to cart`}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white shadow-md transition hover:bg-plum enabled:hover:scale-105 disabled:opacity-40 sm:h-11 sm:w-11 lg:h-9 lg:w-9"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white shadow-md transition hover:bg-plum enabled:hover:scale-105 disabled:opacity-40 sm:h-11 sm:w-11"
         >
           {added ? (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12l5 5 9-10" /></svg>

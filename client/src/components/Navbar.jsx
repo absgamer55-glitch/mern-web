@@ -29,7 +29,7 @@ const I = {
 const MItem = ({ to, end, icon, children }) => (
   <NavLink
     to={to} end={end}
-    className={({ isActive }) => `flex items-center gap-4 rounded-xl px-4 py-3.5 text-[17px] transition ${isActive ? 'bg-ink text-white' : 'hover:bg-white/60'}`}
+    className={({ isActive }) => `flex items-center gap-4 rounded-xl px-4 py-3.5 text-[17px] transition ${isActive ? 'bg-gold text-night' : 'hover:bg-white/10'}`}
   >
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
     {children}
@@ -101,7 +101,7 @@ export default function Navbar() {
   }, [mobile]);
 
   const link = ({ isActive }) =>
-    `rounded-full px-4 py-2 text-[15px] font-medium transition ${isActive ? 'bg-white text-night' : 'text-white/80 hover:bg-white/10 hover:text-white'}`;
+    `rounded-full px-4 py-2 text-[15px] font-medium transition ${isActive ? 'bg-gold text-night' : 'text-ink/75 hover:bg-ink/5 hover:text-ink'}`;
   const signOut = () => { logout(); setMobile(false); nav('/'); };
   const doSearch = (e) => {
     e.preventDefault();
@@ -127,14 +127,14 @@ export default function Navbar() {
 
   return (
     <>
-    <header className="sticky top-0 z-30">
-      <div className="marquee overflow-hidden border-b border-gold/20 bg-gradient-to-r from-[#080605] via-[#1B130C] to-[#080605] py-2.5 text-xs text-ivory sm:text-sm" role="region" aria-label="Announcements">
+    <header className="nav-dark sticky top-0 z-30 text-ink">
+      <div className="marquee overflow-hidden border-b border-gold/20 bg-gradient-to-r from-[#4A0E2E] via-[#8A1546] to-[#4A0E2E] py-2.5 text-xs text-ivory sm:text-sm" role="region" aria-label="Announcements">
         <div className="marquee-track" style={{ animationDuration: `${Math.max(30, marquee.length * repeats * 9)}s` }}>
           {group(false)}
           {group(true)}
         </div>
       </div>
-      <div className="border-b border-gold/20 bg-[#14100F]/95 text-white shadow-[0_8px_30px_-20px_rgba(20,16,15,.6)] backdrop-blur-xl">
+      <div className="border-b border-gold/30 bg-[#0F0A14]/95 shadow-[0_12px_30px_-18px_rgba(0,0,0,.8)] backdrop-blur-xl">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 py-3 sm:px-5 sm:py-4">
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <button className="justify-self-start p-1 md:hidden" onClick={() => setMobile(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={mobile}>
@@ -143,7 +143,7 @@ export default function Navbar() {
             </svg>
           </button>
 
-          <Link to="/" aria-label="FD Scents home"><Logo light /></Link>
+          <Link to="/" aria-label="FD Scents home"><Logo /></Link>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-3">
             <Link to="/cart" className="relative p-1.5" aria-label={`Cart, ${count} items`}>
@@ -155,51 +155,51 @@ export default function Navbar() {
               )}
             </Link>
             <button onClick={() => setSearch((s) => !s)} aria-label="Search" aria-expanded={search}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white sm:h-10 sm:w-10 transition hover:bg-white/20">
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-ink/5 sm:h-10 sm:w-10 transition hover:bg-ink/10">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
             </button>
 
             {user ? (
               <div className="relative hidden md:block" ref={dropRef}>
                 <button onClick={() => setDrop((d) => !d)} className="flex items-center gap-2" aria-haspopup="menu" aria-expanded={drop}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-base sm:h-11 sm:w-11 font-medium text-night">{user.name.charAt(0).toUpperCase()}</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-base sm:h-11 sm:w-11 font-medium text-night">{user.name.charAt(0).toUpperCase()}</span>
                   <span className="text-[15px]">{user.name.split(' ')[0]}</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
                 </button>
                 {drop && (
-                  <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-ink/5 bg-white py-2 text-sm text-ink shadow-lift" role="menu">
-                    <Link to="/profile" className="block px-4 py-2 hover:bg-white/60">My profile</Link>
-                    <Link to="/orders" className="block px-4 py-2 hover:bg-white/60">My orders</Link>
-                    <Link to="/support" className="block px-4 py-2 hover:bg-white/60">Customer care</Link>
-                    {user.role === 'admin' && <Link to="/admin" className="block px-4 py-2 hover:bg-white/60">Admin panel</Link>}
-                    <button onClick={signOut} className="block w-full border-t border-ink/10 px-4 py-2 text-left hover:bg-white/60">Sign out</button>
+                  <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-gold/25 bg-[#1B1222] py-2 text-sm shadow-lift" role="menu">
+                    <Link to="/profile" className="block px-4 py-2 hover:bg-white/10">My profile</Link>
+                    <Link to="/orders" className="block px-4 py-2 hover:bg-white/10">My orders</Link>
+                    <Link to="/support" className="block px-4 py-2 hover:bg-white/10">Customer care</Link>
+                    {user.role === 'admin' && <Link to="/admin" className="block px-4 py-2 hover:bg-white/10">Admin panel</Link>}
+                    <button onClick={signOut} className="block w-full border-t border-ink/10 px-4 py-2 text-left hover:bg-white/10">Sign out</button>
                   </div>
                 )}
               </div>
             ) : (
               <div className="hidden items-center gap-3 md:flex">
-                <Link to="/login" className="text-[15px] text-white hover:text-gold">Sign in</Link>
-                <Link to="/register" className="btn bg-white text-night hover:bg-gold !px-5 !py-2.5">Sign up</Link>
+                <Link to="/login" className="text-[15px]">Sign in</Link>
+                <Link to="/register" className="btn-dark !px-5 !py-2.5">Sign up</Link>
               </div>
             )}
           </div>
         </div>
 
         {search && (
-          <div className="border-t border-white/10">
+          <div className="border-t border-ink/10">
             <div className="mx-auto max-w-6xl px-5 py-3">
               <form onSubmit={doSearch} role="search" className="flex gap-3">
                 <input
-                  autoFocus className="field !text-ink" placeholder="Search by name, family or notes" value={q}
+                  autoFocus className="field" placeholder="Search by name, family or notes" value={q}
                   onChange={(e) => { setQ(e.target.value); setActive(-1); }} onKeyDown={onKey}
                   role="combobox" aria-expanded={!!q.trim()} aria-controls="search-results" aria-label="Search fragrances"
                   aria-activedescendant={active >= 0 ? `sr-${active}` : undefined}
                 />
-                <button className="btn bg-white text-night hover:bg-gold !py-2.5">Search</button>
+                <button className="btn-dark !py-2.5">Search</button>
               </form>
 
               {q.trim() && (
-                <div id="search-results" role="listbox" className="mt-3 max-h-[60vh] overflow-y-auto rounded-2xl border border-ink/10 bg-white/95 text-ink shadow-lg">
+                <div id="search-results" role="listbox" className="mt-3 max-h-[60vh] overflow-y-auto rounded-2xl border border-ink/10 bg-[#1B1222] shadow-lg">
                   {found?.closest && top.length > 0 && <p className="bg-glass/60 px-4 py-2 text-xs">No exact match for “{q.trim()}”. Closest fragrances:</p>}
                   {found && !found.closest && found.fuzzy && <p className="bg-glass/60 px-4 py-2 text-xs">Showing closest matches for “{q.trim()}”.</p>}
                   {top.map((p, idx) => (
@@ -233,8 +233,8 @@ export default function Navbar() {
     </header>
 
     {mobile && (
-      <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-        <div className="absolute inset-0 bg-ink/50" onClick={() => setMobile(false)} />
+      <div className="nav-dark fixed inset-0 z-50 text-ink md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="absolute inset-0 bg-black/70" onClick={() => setMobile(false)} />
         <aside className="slide-in absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-mist shadow-2xl">
           <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">
             <Link to="/" aria-label="FD Scents home"><Logo align="left" /></Link>
@@ -244,15 +244,15 @@ export default function Navbar() {
           </div>
 
           {user ? (
-            <Link to="/profile" className="m-5 mb-2 flex items-center gap-4 rounded-2xl bg-white/70 p-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-lg text-white">{user.name.charAt(0).toUpperCase()}</span>
+            <Link to="/profile" className="m-5 mb-2 flex items-center gap-4 rounded-2xl bg-white/5 p-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold text-lg text-night">{user.name.charAt(0).toUpperCase()}</span>
               <span className="min-w-0">
                 <span className="block truncate font-medium">{user.name}</span>
                 <span className="block truncate text-sm text-ink/60">{user.email}</span>
               </span>
             </Link>
           ) : (
-            <div className="m-5 mb-2 rounded-2xl bg-white/70 p-4">
+            <div className="m-5 mb-2 rounded-2xl bg-white/5 p-4">
               <p className="text-sm text-ink/70">Sign in to track your orders and contact customer care.</p>
               <div className="mt-3 flex gap-3">
                 <Link to="/login" className="btn-line flex-1 !py-2.5">Sign in</Link>

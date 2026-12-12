@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api.js';
+import { api, money, firstImage } from '../api.js';
 import Bottle from '../components/Bottle.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
@@ -13,17 +13,17 @@ import { useSeo } from '../seo.js';
 // and add  image: '/hero-1.jpg'  to a slide below.
 const defaultSlides = [
   {
-    tone: 'cream', dark: false, color: '#D9A03B',
-    bg: 'bg-gradient-to-br from-[#FBEFE4] via-[#F5DFCB] to-[#E9C9A8]',
+    tone: 'cream', dark: true, color: '#D9A03B',
+    bg: 'bg-gradient-to-br from-[#0F0A14] via-[#2A0F2C] to-[#5C1238]',
     eyebrow: 'Luxury fragrances',
     title: <>Wear something <em>unforgettable.</em></>,
     text: 'Woody, floral, citrus, amber and fresh perfumes, delivered to your door. Pay when it arrives.',
     primary: { to: '/shop', label: 'Shop fragrances', icon: 'arrow' },
-    secondary: { to: '/shop?family=Woody', label: 'Explore woody', light: true },
+    secondary: { to: '/shop?family=Woody', label: 'Explore woody' },
   },
   {
     tone: 'plum', dark: true, color: '#C98F86',
-    bg: 'bg-gradient-to-br from-[#240A28] via-[#5A1D60] to-[#C58BCB]',
+    bg: 'bg-gradient-to-br from-[#0F0A14] via-[#2C1048] to-[#52206E]',
     eyebrow: 'Personal guidance',
     title: <>Not sure which scent is <em>yours?</em></>,
     text: "Tell us what you usually wear and we'll point you to a bottle.",
@@ -39,7 +39,7 @@ const Chevron = ({ dir }) => <svg width="16" height="16" viewBox="0 0 24 24" fil
 
 // Drawn scene: bottle on a rock, with soft smoke. Swap for a photo via `image`.
 function Scene({ tone, color }) {
-  const smoke = tone === 'cream' || tone === 'gold' ? '#2A2220' : tone === 'plum' ? '#F0C4F4' : '#E0B35A';
+  const smoke = tone === 'plum' ? '#F0C4F4' : '#E0B35A';
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[15rem] sm:max-w-[20rem] md:max-w-[24rem]">
       <svg viewBox="0 0 600 600" className="absolute inset-0 h-full w-full" aria-hidden="true">
@@ -68,7 +68,31 @@ function Scene({ tone, color }) {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-function Hero({ slides }) {
+function Countdown({ endsAt }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.floor((new Date(endsAt).getTime() - now) / 1000);
+  if (!(left > 0)) return null;
+  const parts = [['Days', left / 86400], ['Hours', (left / 3600) % 24], ['Min', (left / 60) % 60], ['Sec', left % 60]];
+  return (
+    <div className="mt-6">
+      <p className="text-sm font-semibold text-[#FF8FB3]">Offer ends in</p>
+      <div className="mt-2 flex gap-2">
+        {parts.map(([label, v]) => (
+          <span key={label} className="min-w-[3.5rem] rounded-xl border border-gold/40 bg-black/40 px-2 py-2 text-center">
+            <b className="block text-xl tabular-nums">{pad(Math.floor(v))}</b>
+            <span className="text-[11px] opacity-70">{label}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Hero({ slides, maxOff }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const idx = i % slides.length;
@@ -81,27 +105,35 @@ function Hero({ slides }) {
   }, [paused, slides.length]);
   const go = (d) => setI((c) => (c + d + slides.length) % slides.length);
 
-  const primary = s.dark ? 'btn bg-white text-ink hover:bg-gold' : 'btn-dark';
+  const primary = 'btn cta-shine bg-gradient-to-r from-[#F6D58E] to-[#D99A32] text-night hover:scale-105';
   const secondary = s.dark ? 'btn border border-white/50 text-white hover:bg-white/10' : 'btn-line';
 
   return (
     <section
-      className="w-full"
+      className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5"
       aria-roledescription="carousel" aria-label="Featured"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
     >
-      <div className={`relative w-full overflow-hidden rounded-none transition-colors ${s.bg}`}>
-        <span aria-hidden="true" className={`pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full blur-3xl blob-drift ${s.dark ? 'bg-white/10' : 'bg-white/60'}`} />
-        <span aria-hidden="true" className={`pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full blur-3xl blob-drift-rev ${s.dark ? 'bg-gold/20' : 'bg-gold/25'}`} />
+      <div className={`banner relative overflow-hidden rounded-[2rem] border border-gold/25 shadow-lift transition-colors sm:rounded-[2.75rem] ${s.bg}`}>
+        <span aria-hidden="true" className={`pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full blur-3xl ${s.dark ? 'bg-white/10' : 'bg-white/60'}`} />
+        <span aria-hidden="true" className={`pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full blur-3xl ${s.dark ? 'bg-gold/20' : 'bg-gold/25'}`} />
         {s.image && (
-          <img src={s.image} alt="" decoding="async" fetchpriority="high" className="kenburns hidden object-cover md:absolute md:inset-y-0 md:right-0 md:block md:h-full md:w-[55%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
+          <img src={s.image} alt="" className="hidden object-cover md:absolute md:inset-y-0 md:right-0 md:block md:h-full md:w-[55%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
         )}
-        <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-6 pb-8 pt-8 md:min-h-[26rem] md:grid-cols-2 md:px-10 md:py-10">
+        {maxOff > 0 && (
+          <Link to="/shop" className="deal-seal absolute right-4 top-4 z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full bg-[#E11D5B] text-center leading-none text-white sm:right-8 sm:top-8 sm:h-24 sm:w-24">
+            <span className="text-xs">Up to</span>
+            <b className="text-2xl sm:text-3xl">{maxOff}%</b>
+            <span className="text-xs">off</span>
+          </Link>
+        )}
+        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-6 pb-8 pt-8 md:min-h-[26rem] md:grid-cols-2 md:px-10 md:py-10">
           <div key={`t${i}`} className={`fade-in ${s.dark ? 'text-white' : 'text-ink'}`}>
             <Eyebrow className="max-w-sm">{s.eyebrow}</Eyebrow>
             <h1 className={`mt-5 font-display text-[2.3rem] leading-[1.05] sm:text-5xl md:text-6xl ${s.emColor || ''}`}>{s.title}</h1>
             {s.text && <p className={`mt-5 max-w-md text-base sm:text-lg ${s.dark ? 'text-white/85' : 'text-ink/70'}`}>{s.text}</p>}
+            {s.endsAt && <Countdown endsAt={s.endsAt} />}
             <div className="mt-8 flex flex-wrap gap-3">
               <SmartLink to={s.primary.to} className={primary}>
                 {s.primary.icon === 'chat' && <Chat />}{s.primary.label}{s.primary.icon === 'arrow' && <Arrow />}
@@ -140,8 +172,8 @@ function TrustBar() {
     <section className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-4" aria-label="Why shop with FD Scents">
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         {perks.map((p) => (
-          <div key={p.title} className="flex items-center gap-3 rounded-2xl border border-ink/5 bg-white/80 px-3 py-3 shadow-sm sm:px-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-glass text-resin">
+          <div key={p.title} className="flex items-center gap-3 rounded-2xl border border-gold/15 bg-white/5 px-3 py-3 sm:px-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.icon}</svg>
             </span>
             <span className="min-w-0">
@@ -174,6 +206,7 @@ function useOfferSlides(banners) {
       text: b.subtitle,
       primary: { to: b.link || '/shop', label: b.cta || 'Shop now', icon: 'arrow' },
       image: bannerImage(b),
+      endsAt: b.endsAt,
     };
   });
 }
@@ -203,53 +236,130 @@ export default function Home() {
   }, []);
   const deals = all.filter((p) => p.oldPrice > p.price && p.stock > 0).slice(0, 6);
 
+  const maxOff = Math.max(0, ...all.filter((p) => p.oldPrice > p.price && p.stock > 0).map((p) => Math.round((1 - p.price / p.oldPrice) * 100)));
+
+  const live = all.filter((p) => p.stock > 0);
+  const lineup = [...all].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4);
+  const day = live.filter((p) => ['Citrus', 'Fresh', 'Floral'].includes(p.family)).slice(0, 2);
+  const night = live.filter((p) => ['Woody', 'Amber'].includes(p.family)).slice(0, 2);
+  const votes = all.reduce((n, p) => n + (p.ratingCount || 0), 0);
+  const avg = votes ? (all.reduce((n, p) => n + (p.ratingAvg || 0) * (p.ratingCount || 0), 0) / votes).toFixed(1) : 0;
+
   return (
-    <>
-      <Hero slides={slides} />
+    <div className="nav-dark bg-[#0B0710] pb-6 text-ink">
+      <Hero slides={slides} maxOff={maxOff} />
       <TrustBar />
       <OfferTiles banners={tiles} />
 
-      <section className="mx-auto max-w-7xl px-3 pt-10 sm:px-5 sm:pt-14">
-        <SectionHead eyebrow="Shop by scent" to="/shop" cta="All fragrances">Find your <em>family</em></SectionHead>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-          {families.map((f) => (
-            <Link key={f.name} to={`/shop?family=${f.name}`} className={`group flex items-center gap-3 rounded-2xl border border-ink/5 bg-gradient-to-br ${f.tint} to-white p-4 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-lift last:col-span-2 sm:last:col-span-1`}>
-              <span className="h-9 w-9 shrink-0 rounded-full shadow-inner transition duration-300 group-hover:scale-110" style={{ background: `radial-gradient(circle at 30% 30%, #fff8, ${f.dot})` }} />
-              <span className="min-w-0">
-                <span className="block font-display text-xl leading-tight">{f.name}</span>
-                <span className="block truncate text-xs text-ink/60">{f.note}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {lineup.length > 0 && (
+        <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
+          <Heading eyebrow="The Collection" sub="A fragrance for every hour of the day, and every version of you.">Signature <em>scents</em></Heading>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {lineup.map((p) => {
+              const off = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+              return (
+                <Link key={p._id} to={`/product/${p._id}`} className="group flex flex-col overflow-hidden rounded-3xl border border-gold/15 bg-[#140E1B] transition duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_20px_50px_-20px_rgba(232,182,90,.45)]">
+                  <div className="relative aspect-[4/5] overflow-hidden" style={{ background: `linear-gradient(160deg, ${p.color}66, #0B0710)` }}>
+                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="flex h-full items-center justify-center p-8"><Bottle color={p.color} className="h-full transition duration-500 group-hover:scale-105" /></div>}
+                    {(off > 0 || p.featured) && <span className="absolute left-3 top-3 rounded-full bg-[#E11D5B] px-3 py-1 text-[11px] font-semibold text-white">{off > 0 ? `${off}% OFF` : 'Featured'}</span>}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <span className="text-[11px] uppercase tracking-[0.22em] text-gold">{p.family}</span>
+                    <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
+                    <dl className="mt-3 space-y-1 text-xs text-ink/60">
+                      {[['Top', p.top], ['Heart', p.heart], ['Base', p.base]].filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex gap-2"><dt className="w-10 shrink-0 font-semibold text-ink/80">{k}</dt><dd className="line-clamp-1">{v}</dd></div>)}
+                    </dl>
+                    <p className="mt-auto flex items-baseline gap-2 pt-4"><b className="text-lg">{money(p.price)}</b>{off > 0 && <s className="text-sm text-ink/40">{money(p.oldPrice)}</s>}</p>
+                    <span className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-gold transition-all group-hover:gap-3">Discover <Arrow /></span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {day.length + night.length > 0 && (
+        <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
+          <Heading eyebrow="Your scent wardrobe" sub="Start with when you will wear it.">Two for the day. <em>Two for after dark.</em></Heading>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {[['By day', 'Light, bright, effortless.', day], ['After dark', 'Warm, bold, unforgettable.', night]].filter(([, , list]) => list.length).map(([tag, line, list]) => (
+              <div key={tag} className="rounded-3xl border border-gold/15 bg-gradient-to-b from-[#1B1222] to-[#0B0710] p-5 sm:p-7">
+                <p className="text-[11px] uppercase tracking-[0.25em] text-gold">{tag}</p>
+                <h3 className="mt-2 font-display text-2xl sm:text-3xl">{line}</h3>
+                <div className="mt-5 space-y-3">
+                  {list.map((p) => (
+                    <Link key={p._id} to={`/product/${p._id}`} className="group flex items-center gap-4 rounded-2xl border border-white/5 bg-white/5 p-3 transition hover:border-gold/50 hover:bg-white/10">
+                      <span className="h-20 w-20 shrink-0 overflow-hidden rounded-xl" style={{ background: `linear-gradient(160deg, ${p.color}66, #0B0710)` }}>
+                        {firstImage(p) ? <img src={firstImage(p)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /> : <Bottle color={p.color} className="h-full p-2" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[11px] uppercase tracking-widest text-ink/50">{p.family}</span>
+                        <span className="block truncate font-display text-xl">{p.name}</span>
+                        <span className="text-sm"><b>{money(p.price)}</b>{p.oldPrice > p.price && <s className="ml-2 text-xs text-ink/40">{money(p.oldPrice)}</s>}</span>
+                      </span>
+                      <span className="hidden text-sm text-gold sm:block">Discover →</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-center"><Link to="/shop" className="text-sm font-medium text-gold hover:underline">Can't decide? Explore all fragrances →</Link></p>
+        </section>
+      )}
 
       {deals.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 pt-10 sm:px-5 sm:pt-14">
-          <SectionHead eyebrow="On sale now" to="/shop">Special <em>prices</em></SectionHead>
-          <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-4">
+        <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
+          <Heading eyebrow="On sale now" sub="Limited-time prices on selected fragrances.">Special <em>prices</em></Heading>
+          <div className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-5">
             {deals.map((p) => <ProductCard key={p._id} p={p} wide />)}
           </div>
         </section>
       )}
 
+      <section className="mx-auto max-w-5xl px-3 pt-16 sm:px-5 sm:pt-24">
+        <Heading eyebrow="The ritual" sub="Three small habits that turn a scent into a signature.">Perfume isn't sprayed. <em>It's placed.</em></Heading>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {[['01', 'Where', 'Pulse points', 'Behind the ears, base of the neck and inner wrists. Body heat lifts the notes.'],
+            ['02', 'How', 'Two sprays, never rub', 'Hold the bottle about 15 cm away. Rubbing your wrists breaks the top notes.'],
+            ['03', 'When', 'Let it unfold', 'Top notes greet you, the heart opens within the hour and the base stays all evening.']].map(([n, k, t, d]) => (
+            <div key={n} className="rounded-3xl border border-gold/15 bg-white/[0.03] p-6 transition duration-300 hover:-translate-y-1 hover:border-gold/50">
+              <span className="font-display text-5xl text-gold/40">{n}</span>
+              <p className="mt-3 text-[11px] uppercase tracking-[0.25em] text-gold">{k}</p>
+              <h3 className="mt-1 font-display text-2xl">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink/65">{d}</p>
+            </div>
+          ))}
+        </div>
+        <blockquote className="mx-auto mt-14 max-w-2xl border-y border-gold/25 py-8 text-center font-display text-2xl italic text-ink/90 sm:text-3xl">A perfume is a piece of clothing no one sees, but everyone remembers.</blockquote>
+      </section>
 
       {reviews.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 pt-10 sm:px-5 sm:pt-14">
-          <Eyebrow className="text-ink">Reviews</Eyebrow>
-          <h2 className="mt-3 font-display text-2xl sm:text-3xl md:text-4xl">Loved by <em>customers</em></h2>
-          <div className="mt-5 grid gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {reviews.slice(0, 3).map((r) => (
-              <Link key={r._id} to={`/product/${r.product._id}`} className="card flex flex-col p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+        <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
+          <Heading eyebrow="From our community" sub={avg > 0 ? `Rated ${avg} out of 5 from ${votes} customer reviews.` : undefined}>Our customers <em>love us</em></Heading>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {reviews.slice(0, 6).map((r) => (
+              <Link key={r._id} to={`/product/${r.product._id}`} className="flex flex-col rounded-3xl border border-gold/15 bg-[#140E1B] p-6 transition duration-300 hover:-translate-y-1 hover:border-gold/50">
                 <Stars value={r.rating} size={18} />
                 <p className="mt-4 line-clamp-5 flex-1 text-[15px] leading-relaxed text-ink/80">“{r.comment}”</p>
-                <p className="mt-5 text-sm"><b className="font-semibold">{r.name}</b>{r.verified && <span className="ml-2 rounded-full bg-glass px-2 py-0.5 text-[11px] font-semibold text-resin">Verified buyer</span>}</p>
+                <p className="mt-5 text-sm"><b className="font-semibold">{r.name}</b>{r.verified && <span className="ml-2 rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold">Verified buyer</span>}</p>
                 <p className="text-xs text-ink/50">on {r.product.name}</p>
               </Link>
             ))}
           </div>
         </section>
       )}
-    </>
+    </div>
+  );
+}
+
+function Heading({ eyebrow, sub, children }) {
+  return (
+    <div className="text-center">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-gold">◆ {eyebrow}</p>
+      <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl [&_em]:text-gold">{children}</h2>
+      {sub && <p className="mx-auto mt-3 max-w-xl text-sm text-ink/60 sm:text-base">{sub}</p>}
+    </div>
   );
 }
