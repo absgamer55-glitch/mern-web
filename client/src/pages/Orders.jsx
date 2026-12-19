@@ -92,6 +92,25 @@ export default function Orders() {
     } catch (e) { setNote(e.message); }
   };
 
+  // Customer cancel: only before the parcel is shipped.
+  const REASONS = ['Ordered by mistake', 'Found a better price', 'Delivery is taking too long', 'Want to change the address or items', 'Other'];
+  const [cancelFor, setCancelFor] = useState(null);
+  const [reason, setReason] = useState('');
+  const [why, setWhy] = useState('');
+  const [cBusy, setCBusy] = useState(false);
+  const canCancel = (o) => ['pending', 'confirmed'].includes(o.status) && !o.trackingNumber;
+  const doCancel = async (o) => {
+    if (!reason) return setNote('Please choose a reason.');
+    setCBusy(true);
+    try {
+      const upd = await api(`/orders/${o._id}/cancel`, { method: 'POST', body: { reason, note: why } });
+      setOrders((cur) => cur.map((x) => (x._id === upd._id ? upd : x)));
+      setCancelFor(null); setReason(''); setWhy('');
+      setNote(o.paymentStatus === 'paid' ? 'Order cancelled. Contact support for your refund.' : 'Your order has been cancelled.');
+    } catch (e) { setNote(e.message); }
+    setCBusy(false);
+  };
+
   // Live status from the courier for parcels that are still on their way.
   useEffect(() => {
     if (state !== 'ok') return;
@@ -120,7 +139,7 @@ export default function Orders() {
         <b className="text-lg">{money(o.total)}</b>
       </div>
       {!compact && <div className="mt-5"><Progress status={o.status} /></div>}
-      {compact && <p className="mt-2"><span className="rounded-full bg-glass px-3 py-1 capitalize">{o.status}</span></p>}
+      {compact && <p className="mt-2"><span className="rounded-full bg-glass px-3 py-1 capitalize">{o.status}</span>{o.cancelReason && <span className="ml-2 text-ink/60">Reason: {o.cancelReason}</span>}</p>}
       <ul className="mt-5 divide-y divide-ink/10 border-y border-ink/10">
         {o.items.map((i, k) => (
           <li key={k} className="flex justify-between py-2"><span>{i.name} × {i.qty}</span><span>{money(i.price * i.qty)}</span></li>
@@ -132,6 +151,21 @@ export default function Orders() {
         <div className="mt-3 flex flex-wrap gap-3">
           <button onClick={() => payNow(o)} className="btn-dark !py-2">Pay now</button>
           <button onClick={() => check(o)} className="btn-line !py-2">I already paid, check status</button>
+        </div>
+      )}
+      {!compact && canCancel(o) && cancelFor !== o._id && <button onClick={() => { setCancelFor(o._id); setNote(''); }} className="btn-line mt-3 !py-2 !text-red-700">Cancel order</button>}
+      {!compact && o.status === 'shipped' && <p className="mt-3 rounded-xl bg-glass px-3 py-2 text-ink/70">This order has been shipped, so it can no longer be cancelled.</p>}
+      {cancelFor === o._id && (
+        <div className="mt-3 rounded-2xl border border-red-300/60 bg-red-500/5 p-4">
+          <p className="font-medium">Why are you cancelling?</p>
+          <div className="mt-2 space-y-1.5">
+            {REASONS.map((r) => <label key={r} className="flex items-center gap-2"><input type="radio" name={`r-${o._id}`} checked={reason === r} onChange={() => setReason(r)} /> {r}</label>)}
+          </div>
+          <textarea className="field mt-3" rows="2" maxLength="300" placeholder={reason === 'Other' ? 'Tell us the reason' : 'More details (optional)'} value={why} onChange={(e) => setWhy(e.target.value)} />
+          <div className="mt-3 flex gap-3">
+            <button disabled={cBusy} onClick={() => doCancel(o)} className="btn-dark !py-2">{cBusy ? 'Cancelling…' : 'Confirm cancellation'}</button>
+            <button onClick={() => setCancelFor(null)} className="btn-line !py-2">Keep my order</button>
+          </div>
         </div>
       )}
       {!compact && <TrackingInfo o={o} />}

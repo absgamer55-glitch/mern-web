@@ -34,6 +34,7 @@ export default function ProductCard({ p, wide = false }) {
         </Link>
         <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1.5 sm:left-3 sm:top-3">
           {sale > 0 && <span className="rounded-full bg-gradient-to-r from-[#D9A03B] to-[#B8791F] px-2.5 py-1 text-[11px] font-semibold text-white shadow">-{sale}%</span>}
+          {p.isBundle && <span className="rounded-full bg-[#E11D5B] px-2.5 py-1 text-[11px] font-semibold text-white">Bundle pack</span>}
           {soldOut && <span className="rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-semibold text-white">Sold out</span>}
         </div>
         <button
@@ -50,6 +51,7 @@ export default function ProductCard({ p, wide = false }) {
         <Link to={`/product/${p._id}`} className="min-w-0">
           <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 sm:text-[11px]">{p.family}</span>
           <h3 className="mt-0.5 truncate font-display text-base leading-tight sm:text-xl">{p.name}</h3>
+          {p.isBundle && p.bundleItems?.length > 0 && <p className="mt-0.5 truncate text-xs text-ink/55">{p.bundleItems.map((b) => b.name).join(' + ')}</p>}
           <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-sm">
             <b className="font-semibold">{money(p.price)}</b>
             {sale > 0 && <s className="text-xs text-ink/40">{money(p.oldPrice)}</s>}

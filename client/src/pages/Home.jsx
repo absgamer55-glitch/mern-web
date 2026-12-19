@@ -8,6 +8,7 @@ import Stars from '../components/Stars.jsx';
 import { OfferTiles, OfferTitle, SmartLink } from '../components/Offers.jsx';
 import { useBanners, bannerImage, TONES } from '../banners.js';
 import { useSeo } from '../seo.js';
+import { useDelivery } from '../useDelivery.js';
 
 // To use real photos instead of the drawn scene, put them in client/public
 // and add  image: '/hero-1.jpg'  to a slide below.
@@ -168,10 +169,12 @@ const perks = [
 ];
 
 function TrustBar() {
+  const d = useDelivery();
+  const list = perks.map((p, i) => (i === 0 && d.loaded ? { ...p, text: d.fee ? `Delivery ${money(d.fee)} per order.` : 'Free delivery on every order.' } : p));
   return (
     <section className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-4" aria-label="Why shop with FD Scents">
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-        {perks.map((p) => (
+        {list.map((p) => (
           <div key={p.title} className="flex items-center gap-3 rounded-2xl border border-gold/15 bg-white/5 px-3 py-3 sm:px-4">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.icon}</svg>
@@ -238,8 +241,9 @@ export default function Home() {
 
   const maxOff = Math.max(0, ...all.filter((p) => p.oldPrice > p.price && p.stock > 0).map((p) => Math.round((1 - p.price / p.oldPrice) * 100)));
 
-  const live = all.filter((p) => p.stock > 0);
-  const lineup = [...all].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4);
+  const live = all.filter((p) => p.stock > 0 && !p.isBundle);
+  const bundles = all.filter((p) => p.isBundle && p.stock > 0).slice(0, 3);
+  const lineup = all.filter((p) => !p.isBundle).sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4);
   const day = live.filter((p) => ['Citrus', 'Fresh', 'Floral'].includes(p.family)).slice(0, 2);
   const night = live.filter((p) => ['Woody', 'Amber'].includes(p.family)).slice(0, 2);
   const votes = all.reduce((n, p) => n + (p.ratingCount || 0), 0);
@@ -271,6 +275,32 @@ export default function Home() {
                     </dl>
                     <p className="mt-auto flex items-baseline gap-2 pt-4"><b className="text-lg">{money(p.price)}</b>{off > 0 && <s className="text-sm text-ink/40">{money(p.oldPrice)}</s>}</p>
                     <span className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-gold transition-all group-hover:gap-3">Discover <Arrow /></span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {bundles.length > 0 && (
+        <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
+          <Heading eyebrow="Bundle packs" sub="Buy more perfumes together and pay less than the single prices.">Better <em>together</em></Heading>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {bundles.map((p) => {
+              const off = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+              return (
+                <Link key={p._id} to={`/product/${p._id}`} className="group flex flex-col overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-b from-[#241530] to-[#0B0710] transition duration-500 hover:-translate-y-1.5 hover:border-gold hover:shadow-[0_20px_50px_-20px_rgba(232,182,90,.5)]">
+                  <div className="relative aspect-[16/10] overflow-hidden" style={{ background: `linear-gradient(160deg, ${p.color}66, #0B0710)` }}>
+                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="flex h-full items-center justify-center p-6"><Bottle color={p.color} className="h-full" /></div>}
+                    <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-[11px] font-semibold text-night">{p.bundleItems.length} perfumes</span>
+                    {off > 0 && <span className="deal-seal absolute right-3 top-3 rounded-full bg-[#E11D5B] px-3 py-1 text-[11px] font-semibold text-white">Save {off}%</span>}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="font-display text-2xl">{p.name}</h3>
+                    <ul className="mt-3 space-y-1 text-sm text-ink/70">{p.bundleItems.map((b) => <li key={b.product} className="flex gap-2"><span className="text-gold">◆</span>{b.name}</li>)}</ul>
+                    <p className="mt-auto flex items-baseline gap-2 pt-4"><b className="text-xl">{money(p.price)}</b>{off > 0 && <s className="text-sm text-ink/40">{money(p.oldPrice)}</s>}</p>
+                    <span className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-gold transition-all group-hover:gap-3">Get the pack <Arrow /></span>
                   </div>
                 </Link>
               );

@@ -5,6 +5,8 @@ import { useCart } from '../context/CartContext.jsx';
 import Bottle from '../components/Bottle.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 import Stars from '../components/Stars.jsx';
+import { track } from '../pixel.js';
+import { useDelivery } from '../useDelivery.js';
 import Reviews from '../components/Reviews.jsx';
 import { useSeo, productSeo } from '../seo.js';
 
@@ -59,6 +61,8 @@ export default function Product() {
 
   useEffect(() => { setActive(0); setQty(1); api(`/products/${id}`).then(setP).catch((e) => setError(e.message)); }, [id]);
 
+  const delivery = useDelivery();
+  useEffect(() => { if (p) track('ViewContent', { content_ids: [p._id], content_name: p.name, content_type: 'product', value: p.price, currency: 'PKR' }); }, [p?._id]);
   useSeo(p ? productSeo(p) : { title: 'Perfume | FD Scents', noindex: true });
 
   if (error) return <p className="p-16 text-center">{error}. <Link to="/shop" className="underline">Back to shop</Link></p>;
@@ -71,10 +75,10 @@ export default function Product() {
     ['Top', 'The first impression', p.top],
     ['Heart', 'The character', p.heart],
     ['Base', 'What lingers', p.base],
-  ].filter(([, , v]) => chips(v).length);
+  ].filter(([, , v]) => !p.isBundle && chips(v).length);
 
   return (
-    <>
+    <div className="nav-dark bg-[#0B0710] text-ink">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-5 md:grid-cols-2 md:gap-12 md:py-12">
         <div>
           <button
@@ -130,11 +134,17 @@ export default function Product() {
           </div>
           {cartMsg && <p className="mt-3 text-sm text-red-700" role="alert">{cartMsg}</p>}
           {!soldOut && p.stock < 6 && <p className="mt-3 text-sm text-resin">Only {p.stock} left.</p>}
-          <p className="mt-6 rounded-2xl bg-glass/60 px-4 py-3 text-sm text-ink/70">Pay on delivery, Easypaisa or JazzCash at checkout.</p>
+          <p className="mt-6 rounded-2xl bg-glass/60 px-4 py-3 text-sm text-ink/70">Pay on delivery, Easypaisa or JazzCash at checkout. {delivery.loaded && (delivery.fee ? `Delivery: ${money(delivery.fee)} per order.` : 'Delivery is free.')}</p>
+          {p.isBundle && p.bundleItems?.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 px-4 py-3 text-sm">
+              <b className="font-display text-lg">Bundle pack includes</b>
+              <ul className="mt-2 space-y-1">{p.bundleItems.map((b) => <li key={b.product}><Link to={`/product/${b.product}`} className="underline">{b.name}</Link></li>)}</ul>
+            </div>
+          )}
         </div>
       </div>
 
-      {(p.description || notes.length > 0) && (
+      {(p.description || notes.length > 0 || p.isBundle) && (
         <section className="mx-auto max-w-6xl px-5 pb-4 pt-6 md:pt-10">
           <Eyebrow className="mb-8">The details</Eyebrow>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
@@ -169,6 +179,6 @@ export default function Product() {
       <Reviews productId={p._id} onSummary={setRating} />
 
       {zoom && imgs.length > 0 && <Lightbox images={imgs} index={active} setIndex={setActive} onClose={() => setZoom(false)} name={p.name} />}
-    </>
+    </div>
   );
 }

@@ -52,6 +52,8 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; @apply text-resin; }
 .nav-dark .btn-line { background: transparent; }
 .nav-dark .field { background: #1B1222; }
 .nav-dark .bg-white { background-color: #1B1222; }
+.nav-dark .bg-white\/60, .nav-dark .bg-white\/50 { background-color: rgba(255,255,255,.06); }
+.nav-dark .border-ink\/10, .nav-dark .border-ink\/15, .nav-dark .border-ink\/20 { border-color: rgba(232,182,90,.22); }
 .nav-dark .card { background: #1B1222; border-color: rgba(232,182,90,.15); }
 .nav-dark .border-ink\/5 { border-color: rgba(232,182,90,.15); }
 

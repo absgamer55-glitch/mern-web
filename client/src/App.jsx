@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { track } from './pixel.js';
 import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
@@ -42,6 +43,8 @@ export default function App() {
   // Sign in / sign up are clean pages: no footer.
   const { pathname } = useLocation();
   const bare = ['/login', '/register'].includes(pathname);
+  const firstView = useRef(true); // the pixel in index.html already counted the first page
+  useEffect(() => { if (firstView.current) { firstView.current = false; return; } track('PageView'); }, [pathname]);
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />

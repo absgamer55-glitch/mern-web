@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { track } from '../pixel.js';
 import { useDelivery } from '../useDelivery.js';
 import { api, money } from '../api.js';
 import { payText } from '../payments.js';
@@ -59,6 +60,7 @@ export default function Cart() {
           paymentMethod: method, ...(wallet ? { transactionId: tid, payerNumber: payer } : {}),
         },
       });
+      track('Purchase', { value: order.total, currency: 'PKR', content_type: 'product', content_ids: order.items.map((i) => String(i.product)), num_items: order.items.reduce((n, i) => n + i.qty, 0) });
       clear(); setTid(''); setPayer('');
       if (method === 'card') {
         try {

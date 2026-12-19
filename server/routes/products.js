@@ -42,6 +42,20 @@ const cleanProduct = (b, { create = false } = {}) => {
   return d;
 };
 
+// Bundle packs: the admin picks 2 to 6 single perfumes; their names are saved with the pack.
+async function withBundle(b, d) {
+  if (b.isBundle === undefined && b.bundleItems === undefined) return d;
+  d.isBundle = b.isBundle === true;
+  if (!d.isBundle) { d.bundleItems = []; return d; }
+  const ids = Array.isArray(b.bundleItems) ? [...new Set(b.bundleItems.map((x) => String(x?.product || x)))] : [];
+  if (ids.length < 2 || ids.length > 6) v.fail('Pick 2 to 6 perfumes for a bundle pack');
+  if (!ids.every((i) => mongoose.isValidObjectId(i))) v.fail('A perfume in the bundle is not valid');
+  const found = await Product.find({ _id: { $in: ids }, isBundle: { $ne: true } }).select('name');
+  if (found.length !== ids.length) v.fail('A perfume in the bundle no longer exists');
+  d.bundleItems = ids.map((i) => ({ product: i, name: found.find((f) => String(f._id) === i).name }));
+  return d;
+}
+
 router.get('/', async (req, res, next) => {
   try {
     const { family, q } = req.query;
@@ -154,12 +168,12 @@ router.get('/:id/image/:n', async (req, res, next) => {
 });
 
 router.post('/', protect, adminOnly, async (req, res, next) => {
-  try { res.status(201).json(await Product.create(cleanProduct(req.body, { create: true }))); } catch (e) { next(e); }
+  try { res.status(201).json(await Product.create(await withBundle(req.body, cleanProduct(req.body, { create: true })))); } catch (e) { next(e); }
 });
 
 router.put('/:id', protect, adminOnly, async (req, res, next) => {
   try {
-    const p = await Product.findByIdAndUpdate(req.params.id, cleanProduct(req.body), { new: true, runValidators: true });
+    const p = await Product.findByIdAndUpdate(req.params.id, await withBundle(req.body, cleanProduct(req.body)), { new: true, runValidators: true });
     if (!p) return res.status(404).json({ message: 'Fragrance not found' });
     res.json(p);
   } catch (e) { next(e); }

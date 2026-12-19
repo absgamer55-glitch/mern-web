@@ -270,6 +270,29 @@ router.get('/:id/awb', protect, adminOnly, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Customer: cancel their own order, only before it is shipped. The reason is saved and the stock goes back.
+const CANCEL_REASONS = ['Ordered by mistake', 'Found a better price', 'Delivery is taking too long', 'Want to change the address or items', 'Other'];
+router.post('/:id/cancel', protect, async (req, res, next) => {
+  try {
+    const reason = v.oneOf(req.body?.reason, CANCEL_REASONS, 'Reason');
+    const note = v.text(req.body?.note || '', 'Details', { max: 300 });
+    if (reason === 'Other' && note.length < 3) return res.status(400).json({ message: 'Please tell us the reason' });
+    const order = await Order.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id, status: { $in: ['pending', 'confirmed'] }, trackingNumber: '' },
+      { $set: { status: 'cancelled', cancelReason: reason, cancelNote: note, cancelledBy: 'customer', cancelledAt: new Date() },
+        $push: { trackingEvents: { status: 'CANCELLED', message: `Cancelled by customer: ${reason}`, ref: 'local:customer-cancel' } } },
+      { new: true }
+    );
+    if (!order) {
+      const o = await Order.findOne({ _id: req.params.id, user: req.user._id }).select('status');
+      if (!o) return res.status(404).json({ message: 'Order not found' });
+      return res.status(400).json({ message: o.status === 'cancelled' ? 'This order is already cancelled.' : 'This order has already been shipped or closed, so it can no longer be cancelled. Please contact support.' });
+    }
+    for (const it of order.items) if (it.product) await Product.findByIdAndUpdate(it.product, { $inc: { stock: it.qty } });
+    res.json(order);
+  } catch (e) { next(e); }
+});
+
 // Admin: cancel a parcel that has not been picked up yet.
 router.post('/:id/cancel-shipment', protect, adminOnly, async (req, res, next) => {
   try {

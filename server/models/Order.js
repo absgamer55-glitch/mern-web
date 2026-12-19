@@ -35,6 +35,10 @@ const orderSchema = new mongoose.Schema(
     ],
     courierStatus: { type: String, default: '' }, // the courier's latest status, e.g. IN_TRANSIT
     trackingSyncedAt: Date,
+    cancelReason: { type: String, default: '' }, // why the customer cancelled
+    cancelNote: { type: String, default: '' },
+    cancelledBy: { type: String, default: '' }, // 'customer' when they cancelled it themselves
+    cancelledAt: Date,
     bookingAttempts: { type: Number, default: 0 },
   },
   { timestamps: true }

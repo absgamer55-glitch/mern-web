@@ -15,7 +15,7 @@ import { useSeo } from '../seo.js';
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
 const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
 const MAX_PHOTOS = 4;
-const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', oldPrice: '', size: 50, weight: 300, stock: 10, color: '#B8791F', image: '', images: [], featured: false };
+const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', oldPrice: '', size: 50, weight: 300, stock: 10, color: '#B8791F', image: '', images: [], featured: false, isBundle: false, bundleItems: [] };
 
 // Insta World: book, refresh, print the label, or cancel, straight from the order.
 function InstaWorldActions({ order, onChange, onMsg }) {
@@ -145,7 +145,7 @@ export default function Admin() {
     try {
       const full = await api(`/products/${p._id}`);
       const images = full.images?.length ? full.images : full.image ? [full.image] : [];
-      setEditing(p._id); setForm({ ...blank, ...full, images, image: '' });
+      setEditing(p._id); setForm({ ...blank, ...full, images, image: '', bundleItems: (full.bundleItems || []).map((b) => String(b.product)) });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) { setMsg(err.message); }
   };
@@ -221,6 +221,23 @@ export default function Admin() {
               <div><label className="label">Weight (grams, packed)</label><input type="number" min="1" className="field" value={form.weight} onChange={set('weight')} required /></div>
               <div><label className="label">Stock</label><input type="number" min="0" className="field" value={form.stock} onChange={set('stock')} /></div>
               <div><label className="label">Liquid colour</label><input type="color" className="field !p-1 h-12" value={form.color} onChange={set('color')} /></div>
+            </section>
+
+            <section className="rounded-2xl border border-gold/40 bg-gold/5 p-4">
+              <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={!!form.isBundle} onChange={(e) => setForm({ ...form, isBundle: e.target.checked })} /> This is a bundle pack</label>
+              {form.isBundle && (
+                <>
+                  <p className="mt-2 text-sm text-ink/60">Tick 2 to 6 perfumes. Set the pack price above, and put the total of the single prices in "Old price" so the saving shows. Stock and weight are for the whole pack.</p>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {products.filter((x) => !x.isBundle && x._id !== editing).map((x) => (
+                      <label key={x._id} className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={form.bundleItems.includes(x._id)} onChange={(e) => setForm({ ...form, bundleItems: e.target.checked ? [...form.bundleItems, x._id] : form.bundleItems.filter((i) => i !== x._id) })} />
+                        {x.name} <span className="text-ink/50">({money(x.price)})</span>
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
             </section>
 
             <section>
@@ -320,7 +337,7 @@ export default function Admin() {
                   {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
-              <p className="mt-2">{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')} — <b>{money(o.total)}</b>{o.subtotal != null && <span className="text-ink/60"> ({o.deliveryFee ? `incl. ${money(o.deliveryFee)} delivery` : 'free delivery'})</span>}</p>
+              <p className="mt-2">{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')} — <b>{money(o.total)}</b>{o.cancelledBy === 'customer' && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">Cancelled by customer: {o.cancelReason}{o.cancelNote ? ` (${o.cancelNote})` : ''}</span>}{o.subtotal != null && <span className="text-ink/60"> ({o.deliveryFee ? `incl. ${money(o.deliveryFee)} delivery` : 'free delivery'})</span>}</p>
               <p className="mt-1 text-ink/60">Deliver to {o.shipping?.name}, {o.shipping?.address}, {o.shipping?.city} · {o.shipping?.phone}</p>
               <InstaWorldActions order={o} onChange={patchOrder} onMsg={setMsg} />
               <TrackingEditor key={`${o._id}-${o.trackingNumber}-${o.courier}`} order={o} onSave={saveTracking} />

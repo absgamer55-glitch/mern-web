@@ -16,6 +16,8 @@ const productSchema = new mongoose.Schema(
     image: { type: String, default: '' },
     images: { type: [String], default: [], validate: [(arr) => arr.length <= 4, 'Up to 4 photos per fragrance'] },
     featured: { type: Boolean, default: false },
+    isBundle: { type: Boolean, default: false }, // a bundle pack: sold as one item at its own price
+    bundleItems: { type: [{ _id: false, product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }, name: String }], default: [] }, // the perfumes inside
     ratingAvg: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
   },
