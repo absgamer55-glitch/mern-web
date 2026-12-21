@@ -47,13 +47,22 @@ h1 em, h2 em, h3 em { font-style: italic; font-weight: 400; @apply text-resin; }
 
 /* Top announcement strip: a slow, endless sideways scroll. Hover to pause. */
 /* Dark navbar and menu drawer */
-.nav-dark { --c-ink: 244 238 228; --c-mist: 15 10 20; --c-glass: 58 40 66; --c-resin: 232 182 90; }
+.nav-dark { --c-ink: 244 238 228; --c-mist: 15 10 20; --c-glass: 58 40 66; --c-resin: 232 182 90; --c-surface: 27 18 34; }
 .nav-dark .btn-dark { background: linear-gradient(90deg,#F6D58E,#D99A32); color: #14100F; }
 .nav-dark .btn-line { background: transparent; }
 .nav-dark .field { background: #1B1222; }
 .nav-dark .bg-white { background-color: #1B1222; }
 .nav-dark .bg-white\/60, .nav-dark .bg-white\/50 { background-color: rgba(255,255,255,.06); }
 .nav-dark .border-ink\/10, .nav-dark .border-ink\/15, .nav-dark .border-ink\/20 { border-color: rgba(232,182,90,.22); }
+/* Readable text on the dark pages: lift faded greys and dark brand colours */
+.nav-dark .text-ink\/30, .nav-dark .text-ink\/40, .nav-dark .text-ink\/50, .nav-dark .text-ink\/55 { color: rgb(244 238 228 / .72); }
+.nav-dark .text-ink\/60, .nav-dark .text-ink\/65, .nav-dark .text-ink\/70 { color: rgb(244 238 228 / .85); }
+.nav-dark .text-plum, .nav-dark .text-night\/70 { color: #F6D58E; }
+.nav-dark p, .nav-dark li, .nav-dark dd, .nav-dark label { color: inherit; }
+.nav-dark .field { color: #F4EEE4; }
+.nav-dark .field::placeholder { color: rgb(244 238 228 / .5); }
+.nav-dark select.field option { background: #1B1222; color: #F4EEE4; }
+.nav-dark s { opacity: .85; }
 .nav-dark .card { background: #1B1222; border-color: rgba(232,182,90,.15); }
 .nav-dark .border-ink\/5 { border-color: rgba(232,182,90,.15); }
 
