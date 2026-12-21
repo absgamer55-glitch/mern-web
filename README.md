@@ -201,3 +201,18 @@ placed with. Cash-on-delivery parcels book with the full total (items + delivery
 Google shows the small round logo next to your site name from `/favicon.ico` (also `favicon.svg`, `favicon-48.png`, `favicon-96.png`).
 After you deploy, open Search Console > URL Inspection, enter your home page and press **Request indexing**. Google can take
 a few days to a few weeks to swap the grey globe for your logo.
+
+## Meta Pixel and Conversions API (Facebook / Instagram ads)
+
+The browser pixel is in `client/index.html`. For events that ad-blockers and iPhones hide, the server also sends them
+to Meta (Conversions API). Both copies share one event id, so Meta counts each event once.
+
+1. Events Manager -> your pixel -> Settings -> Conversions API -> Generate access token.
+2. In `server/.env` (never in `client/`, never on GitHub):
+   `META_PIXEL_ID=<the pixel / dataset ID the token was made for>` and `META_CAPI_TOKEN=<the token>`
+   (optionally `META_TEST_EVENT_CODE`, `META_API_VERSION`). The ID must match the one in `client/index.html`.
+3. Restart the server. Without both lines the server part simply stays off.
+
+Events sent: `ViewContent` (product page), `AddToCart`, `InitiateCheckout` (cart page) and `Purchase`
+(cash and wallet orders when placed, card orders once paid). To test, copy the "Test events" code from Events Manager
+into `META_TEST_EVENT_CODE`, place an order, and watch the Test events tab. Remove it afterwards.

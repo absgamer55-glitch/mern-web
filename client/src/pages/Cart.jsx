@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { track } from '../pixel.js';
 import { useDelivery } from '../useDelivery.js';
 import { api, money } from '../api.js';
 import { payText } from '../payments.js';
@@ -9,6 +8,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import Bottle from '../components/Bottle.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
+import { track, trackPurchase, metaIds } from '../meta.js';
 
 export default function Cart() {
   useSeo({ title: 'Your cart | FD Scents', noindex: true });
@@ -31,6 +31,12 @@ export default function Cart() {
 
   const loadOrders = () => user && api('/orders/mine').then(setOrders).catch(() => {});
   useEffect(() => { loadOrders(); }, [user]);
+  const checkoutSent = useRef(false);
+  useEffect(() => { // once per visit, when the customer sees a filled cart
+    if (loading || !items.length || checkoutSent.current) return;
+    checkoutSent.current = true;
+    track('InitiateCheckout', items.map((i) => ({ id: i._id, qty: i.qty, price: i.price })));
+  }, [loading, items.length]);
   useEffect(() => { api('/orders/cities').then(setCities).catch(() => {}); }, []);
   useEffect(() => {
     api('/orders/payment-methods').then((m) => {
@@ -58,9 +64,10 @@ export default function Cart() {
         body: {
           items: items.map((i) => ({ product: i._id, qty: i.qty })), shipping: form,
           paymentMethod: method, ...(wallet ? { transactionId: tid, payerNumber: payer } : {}),
+          meta: { ...metaIds(), url: window.location.href },
         },
       });
-      track('Purchase', { value: order.total, currency: 'PKR', content_type: 'product', content_ids: order.items.map((i) => String(i.product)), num_items: order.items.reduce((n, i) => n + i.qty, 0) });
+      if (method !== 'card') trackPurchase(order); // card orders are counted once paid
       clear(); setTid(''); setPayer('');
       if (method === 'card') {
         try {
