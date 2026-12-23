@@ -11,11 +11,12 @@ const productSchema = new mongoose.Schema(
     oldPrice: { type: Number, default: 0, min: 0 }, // previous price, shown crossed out when higher than price
     size: { type: Number, default: 50 },
     weight: { type: Number, default: 300, min: 1 }, // packed weight of one bottle in grams (sent to the courier)
-    stock: { type: Number, default: 0, min: 0 },
+    stock: { type: Number, default: 0, min: 0 }, // for a bundle pack this is ignored: see stock.js
     color: { type: String, default: '#B8791F' },
     image: { type: String, default: '' },
     images: { type: [String], default: [], validate: [(arr) => arr.length <= 4, 'Up to 4 photos per fragrance'] },
     featured: { type: Boolean, default: false },
+    deliveryFee: { type: Number, default: null, min: 0 }, // Rs. for this fragrance; empty = use the store's default charge
     isBundle: { type: Boolean, default: false }, // a bundle pack: sold as one item at its own price
     bundleItems: { type: [{ _id: false, product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' }, name: String }], default: [] }, // the perfumes inside
     ratingAvg: { type: Number, default: 0 },

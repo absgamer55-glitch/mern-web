@@ -15,7 +15,7 @@ import { useSeo } from '../seo.js';
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
 const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
 const MAX_PHOTOS = 4;
-const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', oldPrice: '', size: 50, weight: 300, stock: 10, color: '#B8791F', image: '', images: [], featured: false, isBundle: false, bundleItems: [] };
+const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', oldPrice: '', size: 50, weight: 300, stock: 10, color: '#B8791F', image: '', images: [], featured: false, deliveryFee: '', isBundle: false, bundleItems: [] };
 
 // Insta World: book, refresh, print the label, or cancel, straight from the order.
 function InstaWorldActions({ order, onChange, onMsg }) {
@@ -127,7 +127,7 @@ export default function Admin() {
 
   const save = async (e) => {
     e.preventDefault(); setMsg('');
-    const body = { ...form, image: '', price: Number(form.price), oldPrice: Number(form.oldPrice) || 0, size: Number(form.size), weight: Number(form.weight) || 300, stock: Number(form.stock) };
+    const body = { ...form, image: '', price: Number(form.price), oldPrice: Number(form.oldPrice) || 0, size: Number(form.size), weight: Number(form.weight) || 300, deliveryFee: form.deliveryFee === '' ? null : Number(form.deliveryFee), stock: Number(form.stock) };
     ['_id', '__v', 'createdAt', 'updatedAt'].forEach((k) => delete body[k]);
     try {
       await api(editing ? `/products/${editing}` : '/products', { method: editing ? 'PUT' : 'POST', body });
@@ -145,7 +145,7 @@ export default function Admin() {
     try {
       const full = await api(`/products/${p._id}`);
       const images = full.images?.length ? full.images : full.image ? [full.image] : [];
-      setEditing(p._id); setForm({ ...blank, ...full, images, image: '', bundleItems: (full.bundleItems || []).map((b) => String(b.product)) });
+      setEditing(p._id); setForm({ ...blank, ...full, images, image: '', deliveryFee: full.deliveryFee ?? '', bundleItems: (full.bundleItems || []).map((b) => String(b.product)) });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) { setMsg(err.message); }
   };
@@ -218,8 +218,11 @@ export default function Admin() {
               <div><label className="label">Price (Rs.)</label><input type="number" min="0" step="0.01" className="field" value={form.price} onChange={set('price')} required /></div>
               <div><label className="label">Old price (Rs.) <span className="font-normal text-ink/50">optional</span></label><input type="number" min="0" step="0.01" className="field" value={form.oldPrice || ''} onChange={set('oldPrice')} placeholder="Shows a sale badge" /></div>
               <div><label className="label">Size (ml)</label><input type="number" min="1" className="field" value={form.size} onChange={set('size')} /></div>
+              <div><label className="label">Delivery fee (Rs.)</label><input type="number" min="0" className="field" placeholder="Store default" value={form.deliveryFee} onChange={set('deliveryFee')} /><p className="mt-1 text-xs text-ink/60">Empty = store default. 0 = free delivery for this fragrance.</p></div>
               <div><label className="label">Weight (grams, packed)</label><input type="number" min="1" className="field" value={form.weight} onChange={set('weight')} required /></div>
-              <div><label className="label">Stock</label><input type="number" min="0" className="field" value={form.stock} onChange={set('stock')} /></div>
+              {form.isBundle
+                ? <div><label className="label">Stock</label><p className="rounded-2xl border border-gold/30 px-4 py-3 text-sm">Comes from the perfumes inside the pack.</p></div>
+                : <div><label className="label">Stock</label><input type="number" min="0" className="field" value={form.stock} onChange={set('stock')} /></div>}
               <div><label className="label">Liquid colour</label><input type="color" className="field !p-1 h-12" value={form.color} onChange={set('color')} /></div>
             </section>
 
@@ -227,7 +230,7 @@ export default function Admin() {
               <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={!!form.isBundle} onChange={(e) => setForm({ ...form, isBundle: e.target.checked })} /> This is a bundle pack</label>
               {form.isBundle && (
                 <>
-                  <p className="mt-2 text-sm text-ink/60">Tick 2 to 6 perfumes. Set the pack price above, and put the total of the single prices in "Old price" so the saving shows. Stock and weight are for the whole pack.</p>
+                  <p className="mt-2 text-sm text-ink/60">Tick 2 to 6 perfumes. Set the pack price above, and put the total of the single prices in "Old price" so the saving shows. A pack has no stock of its own: each pack sold takes one bottle from every perfume inside, so the pack is available while all of them are in stock. Weight is for the whole pack.</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {products.filter((x) => !x.isBundle && x._id !== editing).map((x) => (
                       <label key={x._id} className="flex items-center gap-2 text-sm">

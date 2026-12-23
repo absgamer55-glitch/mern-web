@@ -4,6 +4,8 @@ const settingSchema = new mongoose.Schema({
   key: { type: String, default: 'store', unique: true },
   freeDelivery: { type: Boolean, default: true }, // true = customers pay nothing for delivery
   deliveryFee: { type: Number, default: 0, min: 0 }, // Rs. charged per order when delivery is not free
+  whatsapp: { type: String, default: '' }, // support number for the WhatsApp button, digits with country code
+  freeOver: { type: Number, default: 0, min: 0 }, // orders of this amount or more get free delivery (0 = off)
 }, { timestamps: true });
 
 settingSchema.statics.store = function store() {

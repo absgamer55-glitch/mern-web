@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { trackPurchase } from '../meta.js';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import Eyebrow from '../components/Eyebrow.jsx';
@@ -22,7 +21,7 @@ export default function PaymentResult({ cancelled = false }) {
       try {
         const r = await api(`/orders/${id}/verify-payment`, { method: 'POST' });
         if (stop) return;
-        if (r.paid) { trackPurchase(r.order); setPhase('paid'); }
+        if (r.paid) setPhase('paid');
         else if (++tries < 6) setTimeout(run, 3000);
         else setPhase('pending');
       } catch (e) {

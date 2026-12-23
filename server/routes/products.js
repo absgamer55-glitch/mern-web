@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const { withStock } = require('../stock');
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Review = require('../models/Review');
@@ -29,6 +30,7 @@ const cleanProduct = (b, { create = false } = {}) => {
   if (has('weight')) d.weight = v.num(b.weight, 'Weight (g)', { min: 1, max: 50000 });
   if (has('stock')) d.stock = v.int(b.stock, 'Stock', { min: 0, max: 1000000 });
   if (has('color')) { if (typeof b.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(b.color)) v.fail('Colour must look like #B8791F'); d.color = b.color; }
+  if (has('deliveryFee')) d.deliveryFee = b.deliveryFee === '' || b.deliveryFee === null ? null : v.int(b.deliveryFee, 'Delivery fee', { min: 0, max: 100000 });
   if (has('featured')) d.featured = b.featured === true;
   if (has('image')) d.image = v.line(b.image, 'Image', { max: 3000000 });
   if (has('images')) {
@@ -62,7 +64,7 @@ router.get('/', async (req, res, next) => {
     const filter = {};
     if (family) filter.family = family;
     if (q) filter.name = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    res.json(await Product.find(filter).select({ images: { $slice: 1 } }).sort({ createdAt: -1 }));
+    res.json(await withStock(await Product.find(filter).select({ images: { $slice: 1 } }).sort({ createdAt: -1 })));
   } catch (e) { next(e); }
 });
 
@@ -148,7 +150,7 @@ router.get('/:id', async (req, res, next) => {
   try {
     const p = await Product.findById(req.params.id);
     if (!p) return res.status(404).json({ message: 'Fragrance not found' });
-    res.json(p);
+    res.json(await withStock(p));
   } catch (e) { next(e); }
 });
 

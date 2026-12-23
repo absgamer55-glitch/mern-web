@@ -4,7 +4,7 @@ const { protect, adminOnly } = require('../middleware/auth');
 const v = require('../validate');
 const limit = require('../rateLimit');
 
-const shape = (s) => ({ freeDelivery: !!s.freeDelivery, deliveryFee: s.deliveryFee, fee: Setting.feeOf(s) });
+const shape = (s) => ({ freeDelivery: !!s.freeDelivery, deliveryFee: s.deliveryFee, freeOver: s.freeOver || 0, whatsapp: s.whatsapp || '', fee: Setting.feeOf(s) });
 
 // Anyone: the cart needs this to show the delivery line. `fee` is what is charged now (0 when free).
 router.get('/public', async (req, res, next) => {
@@ -20,6 +20,13 @@ router.put('/', protect, adminOnly, limit.accountChange, async (req, res, next) 
       s.freeDelivery = req.body.freeDelivery;
     }
     if (req.body.deliveryFee !== undefined) s.deliveryFee = v.int(req.body.deliveryFee, 'Delivery charge', { min: 0, max: 100000 });
+    if (req.body.freeOver !== undefined) s.freeOver = v.int(req.body.freeOver, 'Free delivery amount', { min: 0, max: 10000000 });
+    if (req.body.whatsapp !== undefined) {
+      let n = String(req.body.whatsapp).replace(/\D/g, '');
+      if (n.length === 11 && n.startsWith('0')) n = `92${n.slice(1)}`; // 0300... -> 92300...
+      if (n && (n.length < 10 || n.length > 15)) v.fail('Enter the WhatsApp number with country code, like 923001234567');
+      s.whatsapp = n;
+    }
     await s.save();
     res.json(shape(s));
   } catch (e) { next(e); }

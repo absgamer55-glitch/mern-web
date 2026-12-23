@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { track } from '../meta.js';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api, money, allImages } from '../api.js';
 import { useCart } from '../context/CartContext.jsx';
 import Bottle from '../components/Bottle.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 import Stars from '../components/Stars.jsx';
+import { track } from '../pixel.js';
+import { useDelivery } from '../useDelivery.js';
 import Reviews from '../components/Reviews.jsx';
 import { useSeo, productSeo } from '../seo.js';
 
@@ -60,8 +61,10 @@ export default function Product() {
 
   useEffect(() => { setActive(0); setQty(1); api(`/products/${id}`).then(setP).catch((e) => setError(e.message)); }, [id]);
 
+  const delivery = useDelivery();
+  const shipFee = p?.deliveryFee ?? delivery.fee;
+  useEffect(() => { if (p) track('ViewContent', { content_ids: [p._id], content_name: p.name, content_type: 'product', value: p.price, currency: 'PKR' }); }, [p?._id]);
   useSeo(p ? productSeo(p) : { title: 'Perfume | FD Scents', noindex: true });
-  useEffect(() => { if (p?._id) track('ViewContent', [{ id: p._id, qty: 1, price: p.price }]); }, [p?._id]);
 
   if (error) return <p className="p-16 text-center">{error}. <Link to="/shop" className="underline">Back to shop</Link></p>;
   if (!p) return <p className="p-16 text-center text-ink/60">Loading…</p>;
@@ -73,12 +76,12 @@ export default function Product() {
     ['Top', 'The first impression', p.top],
     ['Heart', 'The character', p.heart],
     ['Base', 'What lingers', p.base],
-  ].filter(([, , v]) => chips(v).length);
+  ].filter(([, , v]) => !p.isBundle && chips(v).length);
 
   return (
-    <>
+    <div className="nav-dark bg-[#0B0710] text-ink">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-5 md:grid-cols-2 md:gap-12 md:py-12">
-        <div>
+        <div className="self-start md:sticky md:top-28">
           <button
             type="button" onClick={() => imgs.length && setZoom(true)} style={tint} disabled={!imgs.length}
             className="relative block w-full overflow-hidden rounded-[2rem] bg-glass/60 shadow-soft" aria-label={imgs.length ? 'Zoom photo' : undefined}
@@ -104,24 +107,31 @@ export default function Product() {
           )}
         </div>
 
-        <div className="card self-start p-6 sm:p-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ink/50">{p.family} · {p.size} ml</p>
-          <h1 className="mt-1 font-display text-3xl md:text-4xl">{p.name}</h1>
+        <div className="min-w-0">
+          <span className="inline-block rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">{p.family} · {p.size} ml</span>
+          <h1 className="mt-4 font-display text-4xl leading-tight md:text-5xl">{p.name}</h1>
           {rating && rating.count > 0 && (
             <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm">
               <Stars value={rating.avg} size={18} />
               <span>{rating.avg.toFixed(1)} · {rating.count} review{rating.count === 1 ? '' : 's'}</span>
             </a>
           )}
-          <p className="mt-3 text-2xl font-semibold text-resin">{money(p.price)}{p.oldPrice > p.price && <> <s className="text-base text-ink/40">{money(p.oldPrice)}</s> <span className="ml-1 rounded-full bg-ink px-2.5 py-1 align-middle text-xs font-medium text-mist">Save {Math.round((1 - p.price / p.oldPrice) * 100)}%</span></>}</p>
+          <div className="mt-5 flex flex-wrap items-baseline gap-3">
+            <span className="text-4xl font-semibold text-gold">{money(p.price)}</span>
+            {p.oldPrice > p.price && <>
+              <s className="text-lg text-ink/50">{money(p.oldPrice)}</s>
+              <span className="rounded-full bg-[#E11D5B] px-3 py-1 text-xs font-semibold text-white">Save {Math.round((1 - p.price / p.oldPrice) * 100)}%</span>
+            </>}
+          </div>
+          <div className="mt-6 h-px bg-gradient-to-r from-gold/50 to-transparent" />
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-6 flex flex-wrap items-center gap-4">
             <div className="flex items-center rounded-full border border-ink/15 bg-white shadow-sm">
-              <button className="px-4 py-2" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Fewer">−</button>
+              <button className="px-4 py-3" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Fewer">−</button>
               <span className="w-8 text-center">{qty}</span>
-              <button className="px-4 py-2" onClick={() => setQty((q) => Math.min(p.stock || 1, q + 1))} aria-label="More">+</button>
+              <button className="px-4 py-3" onClick={() => setQty((q) => Math.min(p.stock || 1, q + 1))} aria-label="More">+</button>
             </div>
-            <button disabled={soldOut} className="btn-dark flex-1 sm:flex-none" onClick={async () => {
+            <button disabled={soldOut} className="btn cta-shine flex-1 bg-gradient-to-r from-[#F6D58E] to-[#D99A32] text-night disabled:opacity-50" onClick={async () => {
               setCartMsg('');
               const r = await add(p, qty);
               if (r === true) nav('/cart');
@@ -130,47 +140,60 @@ export default function Product() {
               {soldOut ? 'Sold out' : 'Add to cart'}
             </button>
           </div>
-          {cartMsg && <p className="mt-3 text-sm text-red-700" role="alert">{cartMsg}</p>}
-          {!soldOut && p.stock < 6 && <p className="mt-3 text-sm text-resin">Only {p.stock} left.</p>}
-          <p className="mt-6 rounded-2xl bg-glass/60 px-4 py-3 text-sm text-ink/70">Pay on delivery, Easypaisa or JazzCash at checkout.</p>
+          {cartMsg && <p className="mt-3 text-sm text-red-400" role="alert">{cartMsg}</p>}
+          {!soldOut && p.stock < 6 && <p className="mt-3 text-sm font-medium text-[#FF8FB3]">Only {p.stock} left.</p>}
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {[['Pay on delivery', 'Cash, Easypaisa or JazzCash', '#34D399'],
+              ['Carefully packed', 'Wrapped well before it ships', '#FF8FB3'],
+              ['Delivery', !delivery.loaded ? '…' : shipFee ? `${money(shipFee)} per order${delivery.freeOver > 0 ? `, free above ${money(delivery.freeOver)}` : ''}` : 'Free', '#7DD3FC']].map(([t, d, c]) => (
+              <div key={t} className="rounded-2xl border px-4 py-3" style={{ borderColor: `${c}66`, background: `${c}14` }}>
+                <b className="block text-sm" style={{ color: c }}>{t}</b>
+                <span className="text-xs text-ink/80">{d}</span>
+              </div>
+            ))}
+          </div>
+
+          {p.isBundle && p.bundleItems?.length > 0 && (
+            <div className="mt-6 rounded-2xl border border-gold/40 bg-gold/5 px-4 py-3 text-sm">
+              <b className="font-display text-lg">Bundle pack includes</b>
+              <ul className="mt-2 space-y-1">{p.bundleItems.map((b) => <li key={b.product}><Link to={`/product/${b.product}`} className="underline">{b.name}</Link></li>)}</ul>
+            </div>
+          )}
         </div>
       </div>
 
       {(p.description || notes.length > 0) && (
         <section className="mx-auto max-w-6xl px-5 pb-4 pt-6 md:pt-10">
           <Eyebrow className="mb-8">The details</Eyebrow>
-          <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-            {p.description && (
-              <div>
-                <h2 className="font-display text-2xl">About this <em>fragrance</em></h2>
-                <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-ink/75">{p.description}</p>
-              </div>
-            )}
-            {notes.length > 0 && (
-              <div>
-                <h2 className="font-display text-2xl">The <em>notes</em></h2>
-                <div className="mt-4 divide-y divide-ink/10 rounded-3xl bg-white shadow-sm px-5">
-                  {notes.map(([label, tag, v]) => (
-                    <div key={label} className="py-4">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h3 className="font-display text-lg">{label} notes</h3>
-                        <span className="text-xs uppercase tracking-widest text-ink/50">{tag}</span>
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {chips(v).map((c) => <span key={c} className="rounded-full border border-ink/20 bg-white/60 px-3 py-1 text-sm">{c}</span>)}
-                      </div>
+          {p.description && (
+            <div className="max-w-3xl">
+              <h2 className="font-display text-2xl">About this <em>fragrance</em></h2>
+              <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-ink/85">{p.description}</p>
+            </div>
+          )}
+          {notes.length > 0 && (
+            <div className="mt-10 grid gap-4 sm:grid-cols-3">
+              {notes.map(([label, tag, v]) => {
+                const c = { Top: '#FFD27A', Heart: '#FF8FB3', Base: '#C4A3FF' }[label] || '#E8B65A';
+                return (
+                  <div key={label} className="rounded-3xl border p-5" style={{ borderColor: `${c}55`, background: `linear-gradient(160deg, ${c}1F, transparent)` }}>
+                    <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: c }}>{tag}</p>
+                    <h3 className="mt-1 font-display text-xl">{label} notes</h3>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {chips(v).map((x) => <span key={x} className="rounded-full border px-3 py-1 text-sm" style={{ borderColor: `${c}66` }}>{x}</span>)}
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 
       <Reviews productId={p._id} onSummary={setRating} />
 
       {zoom && imgs.length > 0 && <Lightbox images={imgs} index={active} setIndex={setActive} onClose={() => setZoom(false)} name={p.name} />}
-    </>
+    </div>
   );
 }

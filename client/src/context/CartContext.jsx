@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
-import { track } from '../meta.js';
 import { useAuth } from './AuthContext.jsx';
+import { track } from '../pixel.js';
 
 const CartContext = createContext(null);
 export const useCart = () => useContext(CartContext);
@@ -33,7 +33,7 @@ export function CartProvider({ children }) {
     if (!user) { nav('/login', { state: { from: loc.pathname } }); return false; }
     try {
       setItems((await api('/orders/cart/items', { method: 'POST', body: { product: p._id, qty } })).items);
-      track('AddToCart', [{ id: p._id, qty, price: p.price }]);
+      track('AddToCart', { content_ids: [p._id], content_name: p.name, content_type: 'product', value: p.price * qty, currency: 'PKR' });
       return true;
     } catch (e) { return e.message; }
   };

@@ -3,6 +3,7 @@ import { track } from './pixel.js';
 import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
+import WhatsAppButton from './components/WhatsAppButton.jsx';
 import Protected from './components/Protected.jsx';
 import Home from './pages/Home.jsx';
 import Shop from './pages/Shop.jsx';
@@ -70,6 +71,7 @@ export default function App() {
         </Routes>
       </main>
       {!bare && <Footer />}
+      {!bare && !pathname.startsWith('/admin') && <WhatsAppButton />}
     </div>
   );
 }

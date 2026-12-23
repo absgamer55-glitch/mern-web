@@ -3,6 +3,7 @@ const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Cart = require('../models/Cart');
 const Setting = require('../models/Setting');
+const { withStock, changeStock, partIds } = require('../stock');
 const { protect, adminOnly } = require('../middleware/auth');
 const { getMethods, publicMethods } = require('../payments');
 const safepay = require('../safepay');
@@ -10,7 +11,6 @@ const { COURIERS } = require('../couriers');
 const iw = require('../instaworld');
 const v = require('../validate');
 const limit = require('../rateLimit');
-const meta = require('../meta');
 
 const DEFAULT_WEIGHT_G = 300; // used for old orders/products that have no weight saved
 
@@ -28,22 +28,6 @@ async function itemWeightsKg(order) {
   }
   return out;
 }
-
-// Tell Meta about a finished sale (server side). `sent` makes sure one order is reported only once.
-async function reportPurchase(order, user, req) {
-  if (!meta.configured()) return;
-  const claimed = await Order.updateOne({ _id: order._id, 'metaTrack.sent': { $ne: true } }, { $set: { 'metaTrack.sent': true } });
-  if (!claimed.modifiedCount) return;
-  const t = order.metaTrack || {};
-  const ok = await meta.sendEvent({
-    name: 'Purchase', eventId: `purchase_${order._id}`, url: t.url, user, shipping: order.shipping,
-    fbp: t.fbp, fbc: t.fbc, req, custom: meta.orderCustomData(order),
-  });
-  if (!ok) await Order.updateOne({ _id: order._id }, { $set: { 'metaTrack.sent': false } }); // allow a retry later
-}
-
-// Tracking details from the browser: cleaned and cut short, and never allowed to fail an order.
-const safeMeta = (s, n) => (typeof s === 'string' ? s.replace(/[^\w.\-:/?=&%#+~@]/g, '').slice(0, n) : '');
 
 const clientUrl = () => (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
 
@@ -85,26 +69,36 @@ router.post('/', protect, limit.order, async (req, res, next) => {
     }
 
     const lines = [];
+    const picked = []; // [product, qty] for every line, to take the stock out
+    const fees = [];
+    const setting = await Setting.store();
+    const storeFee = Setting.feeOf(setting);
     let total = 0;
     for (const it of items) {
       const p = await Product.findById(it.product);
       const qty = it.qty;
       if (!p) return res.status(400).json({ message: 'A fragrance in your cart no longer exists' });
+      await withStock(p); // a bundle pack's stock is the least of the perfumes inside
       if (p.stock < qty) return res.status(400).json({ message: `${p.name}: only ${p.stock} left` });
+      picked.push([p, qty]);
       lines.push({ product: p._id, name: p.name, price: p.price, qty, weight: p.weight > 0 ? p.weight : DEFAULT_WEIGHT_G });
       total += p.price * qty;
+      fees.push(p.deliveryFee ?? storeFee); // this fragrance's own fee, or the store default
     }
     // The delivery charge is decided here on the server (never taken from the browser).
-    const deliveryFee = Setting.feeOf(await Setting.store());
-    for (const l of lines) await Product.findByIdAndUpdate(l.product, { $inc: { stock: -l.qty } });
+    // One parcel: the highest fee among the fragrances, free when the order reaches the store's free-delivery amount.
+    const deliveryFee = setting.freeOver > 0 && total >= setting.freeOver ? 0 : Math.max(0, ...fees);
+    // A perfume sold on its own and inside a pack in the same order must still be in stock.
+    const need = new Map();
+    for (const [p, qty] of picked) for (const id of p.isBundle ? partIds(p) : [String(p._id)]) need.set(id, (need.get(id) || 0) + qty);
+    for (const x of await Product.find({ _id: { $in: [...need.keys()] } }).select('name stock'))
+      if (x.stock < need.get(String(x._id))) return res.status(400).json({ message: `${x.name}: only ${x.stock} left` });
+    for (const [p, qty] of picked) await changeStock(p, -qty);
     const order = await Order.create({
       user: req.user._id, items: lines, subtotal: total, deliveryFee, total: total + deliveryFee, shipping,
       paymentMethod: method.id, paymentStatus, transactionId: tid, payerNumber,
-      metaTrack: { fbp: safeMeta(body.meta?.fbp, 120), fbc: safeMeta(body.meta?.fbc, 200), url: safeMeta(body.meta?.url, 400) },
     });
     await Cart.deleteOne({ user: req.user._id }); // the order is placed, so the cart is empty
-    // Cash and wallet orders count as a sale now; card orders are reported once the payment goes through.
-    if (method.id !== 'card') reportPurchase(order, req.user, req).catch(() => {});
     res.status(201).json(order);
   } catch (e) { next(e); }
 });
@@ -149,7 +143,6 @@ router.post('/:id/verify-payment', protect, async (req, res, next) => {
       }
       order.paymentStatus = 'paid';
       await order.save();
-      reportPurchase(order, req.user, req).catch(() => {});
       return res.json({ order, paid: true, state });
     }
     res.json({ order, paid: false, state });
@@ -288,6 +281,32 @@ router.get('/:id/awb', protect, adminOnly, async (req, res, next) => {
       res.set('Content-Disposition', `inline; filename="${order.trackingNumber}.pdf"`);
       res.send(pdf);
     } catch (e) { iwFail(res, e); }
+  } catch (e) { next(e); }
+});
+
+// Customer: cancel their own order, only before it is shipped. The reason is saved and the stock goes back.
+const CANCEL_REASONS = ['Ordered by mistake', 'Found a better price', 'Delivery is taking too long', 'Want to change the address or items', 'Other'];
+router.post('/:id/cancel', protect, async (req, res, next) => {
+  try {
+    const reason = v.oneOf(req.body?.reason, CANCEL_REASONS, 'Reason');
+    const note = v.text(req.body?.note || '', 'Details', { max: 300 });
+    if (reason === 'Other' && note.length < 3) return res.status(400).json({ message: 'Please tell us the reason' });
+    const order = await Order.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id, status: { $in: ['pending', 'confirmed'] }, trackingNumber: '' },
+      { $set: { status: 'cancelled', cancelReason: reason, cancelNote: note, cancelledBy: 'customer', cancelledAt: new Date() },
+        $push: { trackingEvents: { status: 'CANCELLED', message: `Cancelled by customer: ${reason}`, ref: 'local:customer-cancel' } } },
+      { new: true }
+    );
+    if (!order) {
+      const o = await Order.findOne({ _id: req.params.id, user: req.user._id }).select('status');
+      if (!o) return res.status(404).json({ message: 'Order not found' });
+      return res.status(400).json({ message: o.status === 'cancelled' ? 'This order is already cancelled.' : 'This order has already been shipped or closed, so it can no longer be cancelled. Please contact support.' });
+    }
+    for (const it of order.items) {
+      const p = it.product && await Product.findById(it.product).select('isBundle bundleItems');
+      if (p) await changeStock(p, it.qty);
+    }
+    res.json(order);
   } catch (e) { next(e); }
 });
 

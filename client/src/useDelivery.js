@@ -2,8 +2,13 @@ import { useEffect, useState } from 'react';
 import { api } from './api.js';
 
 // The delivery charge set by the admin: { fee, freeDelivery }. `fee` is what a customer pays now (0 = free).
+// One parcel per order, so the customer pays the highest fee among the items.
+// A fragrance with no fee of its own uses the store default.
+// Orders at or above `freeOver` (when set) get free delivery.
+export const deliveryOf = (items, storeFee, subtotal = 0, freeOver = 0) => (freeOver > 0 && subtotal >= freeOver ? 0 : Math.max(0, ...items.map((i) => i.deliveryFee ?? storeFee)));
+
 export function useDelivery() {
-  const [d, setD] = useState({ fee: 0, freeDelivery: true, loaded: false });
+  const [d, setD] = useState({ fee: 0, freeDelivery: true, freeOver: 0, whatsapp: '', loaded: false });
   useEffect(() => {
     let alive = true;
     api('/settings/public').then((s) => alive && setD({ ...s, loaded: true })).catch(() => alive && setD((x) => ({ ...x, loaded: true })));

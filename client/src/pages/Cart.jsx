@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useDelivery } from '../useDelivery.js';
+import { track } from '../pixel.js';
+import { useDelivery, deliveryOf } from '../useDelivery.js';
 import { api, money } from '../api.js';
 import { payText } from '../payments.js';
 import { useCart } from '../context/CartContext.jsx';
@@ -8,13 +9,15 @@ import { useAuth } from '../context/AuthContext.jsx';
 import Bottle from '../components/Bottle.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
-import { track, trackPurchase, metaIds } from '../meta.js';
 
 export default function Cart() {
   useSeo({ title: 'Your cart | FD Scents', noindex: true });
   const { items, loading, setQty, remove, clear, total } = useCart();
   const delivery = useDelivery();
-  const grandTotal = total + delivery.fee; // the server works this out again when the order is placed
+  const deliveryFee = deliveryOf(items, delivery.fee, total, delivery.freeOver);
+  const chargeable = deliveryOf(items, delivery.fee) > 0; // would delivery cost anything without the free-over offer?
+  const toFree = delivery.freeOver - total;
+  const grandTotal = total + deliveryFee; // the server works this out again when the order is placed
   const { user, loading: authLoading } = useAuth();
   const nav = useNavigate();
   const [form, setForm] = useState({ name: user?.name || '', phone: '', address: '', city: '' });
@@ -31,12 +34,6 @@ export default function Cart() {
 
   const loadOrders = () => user && api('/orders/mine').then(setOrders).catch(() => {});
   useEffect(() => { loadOrders(); }, [user]);
-  const checkoutSent = useRef(false);
-  useEffect(() => { // once per visit, when the customer sees a filled cart
-    if (loading || !items.length || checkoutSent.current) return;
-    checkoutSent.current = true;
-    track('InitiateCheckout', items.map((i) => ({ id: i._id, qty: i.qty, price: i.price })));
-  }, [loading, items.length]);
   useEffect(() => { api('/orders/cities').then(setCities).catch(() => {}); }, []);
   useEffect(() => {
     api('/orders/payment-methods').then((m) => {
@@ -64,10 +61,9 @@ export default function Cart() {
         body: {
           items: items.map((i) => ({ product: i._id, qty: i.qty })), shipping: form,
           paymentMethod: method, ...(wallet ? { transactionId: tid, payerNumber: payer } : {}),
-          meta: { ...metaIds(), url: window.location.href },
         },
       });
-      if (method !== 'card') trackPurchase(order); // card orders are counted once paid
+      track('Purchase', { value: order.total, currency: 'PKR', content_type: 'product', content_ids: order.items.map((i) => String(i.product)), num_items: order.items.reduce((n, i) => n + i.qty, 0) });
       clear(); setTid(''); setPayer('');
       if (method === 'card') {
         try {
@@ -170,7 +166,13 @@ export default function Cart() {
 
             <div className="space-y-1 border-t border-ink/10 pt-4 text-sm text-ink/70">
               <div className="flex justify-between"><span>Subtotal</span><span>{money(total)}</span></div>
-              <div className="flex justify-between"><span>Delivery</span><span>{delivery.fee ? money(delivery.fee) : 'Free'}</span></div>
+              <div className="flex justify-between"><span>Delivery</span><span>{deliveryFee ? money(deliveryFee) : 'Free'}</span></div>
+              {delivery.freeOver > 0 && chargeable && (
+                <div className="rounded-xl border border-[#34D399]/50 bg-[#34D399]/10 px-3 py-2 text-sm">
+                  {toFree > 0 ? <>Add <b>{money(toFree)}</b> more for <b>free delivery</b></> : <b className="text-[#34D399]">You got free delivery!</b>}
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full bg-[#34D399] transition-all" style={{ width: `${Math.min(100, (total / delivery.freeOver) * 100)}%` }} /></div>
+                </div>
+              )}
             </div>
             <div className="flex justify-between border-t border-ink/10 pt-4 text-lg"><span>Total</span><span>{money(grandTotal)}</span></div>
             {error && <p className="text-sm text-red-700" role="alert">{error}</p>}

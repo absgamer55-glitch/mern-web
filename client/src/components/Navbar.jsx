@@ -57,6 +57,7 @@ export default function Navbar() {
   const marquee = [
     <><Truck /> Pay on delivery on every order</>,
     delivery.loaded && (delivery.fee ? <>Delivery {money(delivery.fee)} on every order</> : <>Free delivery on every order</>),
+    delivery.freeOver > 0 && delivery.fee > 0 && <>Free delivery above {money(delivery.freeOver)}</>,
     <>Luxury perfumes, delivered across Pakistan</>,
     ...offers.map((o) => (
       <>

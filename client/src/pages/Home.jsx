@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, money, firstImage } from '../api.js';
 import Bottle from '../components/Bottle.jsx';
-import ProductCard from '../components/ProductCard.jsx';
 import Eyebrow from '../components/Eyebrow.jsx';
 import Stars from '../components/Stars.jsx';
 import { OfferTiles, OfferTitle, SmartLink } from '../components/Offers.jsx';
@@ -162,26 +161,26 @@ function Hero({ slides, maxOff }) {
 }
 
 const perks = [
-  { title: 'Pay on delivery', text: 'Pay when it reaches your door.', icon: <><path d="M2 6h11v9H2z" /><path d="M13 9h4l3 3v3h-7z" /><circle cx="6" cy="17" r="1.8" /><circle cx="16.5" cy="17" r="1.8" /></> },
-  { title: 'Carefully packed', text: 'Safe, secure wrapping.', icon: <><path d="M12 3l8 4v10l-8 4-8-4V7z" /><path d="M4 7l8 4 8-4M12 11v10" /></> },
-  { title: 'Track every order', text: 'From confirmed to delivered.', icon: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></> },
-  { title: 'Real support', text: 'Replies inside your ticket.', icon: <><path d="M4 14v-2a8 8 0 0116 0v2" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></> },
+  { title: 'Pay on delivery', accent: '#34D399', text: 'Pay when it reaches your door.', icon: <><path d="M2 6h11v9H2z" /><path d="M13 9h4l3 3v3h-7z" /><circle cx="6" cy="17" r="1.8" /><circle cx="16.5" cy="17" r="1.8" /></> },
+  { title: 'Carefully packed', accent: '#FF8FB3', text: 'Safe, secure wrapping.', icon: <><path d="M12 3l8 4v10l-8 4-8-4V7z" /><path d="M4 7l8 4 8-4M12 11v10" /></> },
+  { title: 'Track every order', accent: '#7DD3FC', text: 'From confirmed to delivered.', icon: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></> },
+  { title: 'Real support', accent: '#C4A3FF', text: 'Replies inside your ticket.', icon: <><path d="M4 14v-2a8 8 0 0116 0v2" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></> },
 ];
 
 function TrustBar() {
   const d = useDelivery();
-  const list = perks.map((p, i) => (i === 0 && d.loaded ? { ...p, text: d.fee ? `Delivery ${money(d.fee)} per order.` : 'Free delivery on every order.' } : p));
+  const list = perks.map((p, i) => (i === 0 && d.loaded ? { ...p, text: d.fee ? `Delivery ${money(d.fee)} per order${d.freeOver > 0 ? `, free above ${money(d.freeOver)}` : ''}.` : 'Free delivery on every order.' } : p));
   return (
     <section className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-4" aria-label="Why shop with FD Scents">
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         {list.map((p) => (
-          <div key={p.title} className="flex items-center gap-3 rounded-2xl border border-gold/15 bg-white/5 px-3 py-3 sm:px-4">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
+          <div key={p.title} className="flex items-center gap-3 rounded-2xl border bg-white/5 px-3 py-3 sm:px-4" style={{ borderColor: `${p.accent}55` }}>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ color: p.accent, background: `${p.accent}26` }}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.icon}</svg>
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold">{p.title}</span>
-              <span className="block truncate text-xs text-ink/55">{p.text}</span>
+              <span className="block truncate text-xs text-ink/75">{p.text}</span>
             </span>
           </div>
         ))}
@@ -189,14 +188,6 @@ function TrustBar() {
     </section>
   );
 }
-
-const families = [
-  { name: 'Woody', note: 'Cedar, vetiver, smoke', dot: '#A8703A', tint: 'from-[#F1DFC9]' },
-  { name: 'Floral', note: 'Peony, rose, iris', dot: '#D9668F', tint: 'from-[#F6DCE4]' },
-  { name: 'Citrus', note: 'Neroli, lemon, salt', dot: '#E3C03C', tint: 'from-[#F6EDC4]' },
-  { name: 'Amber', note: 'Saffron, oud, resin', dot: '#D9822B', tint: 'from-[#F5D9B8]' },
-  { name: 'Fresh', note: 'Fig leaf, tea, musk', dot: '#5FB58C', tint: 'from-[#D6EDE0]' },
-];
 
 // Offers added in Admin > Banners & offers: big slides go first in the home slider, tiles sit right under it.
 function useOfferSlides(banners) {
@@ -214,18 +205,6 @@ function useOfferSlides(banners) {
   });
 }
 
-function SectionHead({ eyebrow, children, to, cta = 'See all' }) {
-  return (
-    <>
-      <Eyebrow className="text-ink">{eyebrow}</Eyebrow>
-      <div className="mt-3 flex items-end justify-between gap-4">
-        <h2 className="font-display text-2xl sm:text-3xl md:text-4xl">{children}</h2>
-        {to && <Link to={to} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-4 py-2 text-sm font-medium transition hover:bg-white">{cta} <Arrow /></Link>}
-      </div>
-    </>
-  );
-}
-
 export default function Home() {
   useSeo({ path: '/' });
   const banners = useBanners();
@@ -237,15 +216,11 @@ export default function Home() {
     api('/products').then(setAll).catch(() => {});
     api('/products/reviews/latest').then(setReviews).catch(() => {});
   }, []);
-  const deals = all.filter((p) => p.oldPrice > p.price && p.stock > 0).slice(0, 6);
 
   const maxOff = Math.max(0, ...all.filter((p) => p.oldPrice > p.price && p.stock > 0).map((p) => Math.round((1 - p.price / p.oldPrice) * 100)));
 
-  const live = all.filter((p) => p.stock > 0 && !p.isBundle);
+  const lineup = all.filter((p) => !p.isBundle).sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 8);
   const bundles = all.filter((p) => p.isBundle && p.stock > 0).slice(0, 3);
-  const lineup = all.filter((p) => !p.isBundle).sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4);
-  const day = live.filter((p) => ['Citrus', 'Fresh', 'Floral'].includes(p.family)).slice(0, 2);
-  const night = live.filter((p) => ['Woody', 'Amber'].includes(p.family)).slice(0, 2);
   const votes = all.reduce((n, p) => n + (p.ratingCount || 0), 0);
   const avg = votes ? (all.reduce((n, p) => n + (p.ratingAvg || 0) * (p.ratingCount || 0), 0) / votes).toFixed(1) : 0;
 
@@ -270,7 +245,7 @@ export default function Home() {
                   <div className="flex flex-1 flex-col p-5">
                     <span className="text-[11px] uppercase tracking-[0.22em] text-gold">{p.family}</span>
                     <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
-                    <dl className="mt-3 space-y-1 text-xs text-ink/60">
+                    <dl className="mt-3 space-y-1 text-xs text-ink/75">
                       {[['Top', p.top], ['Heart', p.heart], ['Base', p.base]].filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex gap-2"><dt className="w-10 shrink-0 font-semibold text-ink/80">{k}</dt><dd className="line-clamp-1">{v}</dd></div>)}
                     </dl>
                     <p className="mt-auto flex items-baseline gap-2 pt-4"><b className="text-lg">{money(p.price)}</b>{off > 0 && <s className="text-sm text-ink/40">{money(p.oldPrice)}</s>}</p>
@@ -280,8 +255,10 @@ export default function Home() {
               );
             })}
           </div>
+          <p className="mt-8 text-center"><Link to="/shop" className="btn cta-shine bg-gradient-to-r from-[#F6D58E] to-[#D99A32] text-night">Shop all fragrances <Arrow /></Link></p>
         </section>
       )}
+
 
       {bundles.length > 0 && (
         <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
@@ -298,8 +275,8 @@ export default function Home() {
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <h3 className="font-display text-2xl">{p.name}</h3>
-                    <ul className="mt-3 space-y-1 text-sm text-ink/70">{p.bundleItems.map((b) => <li key={b.product} className="flex gap-2"><span className="text-gold">◆</span>{b.name}</li>)}</ul>
-                    <p className="mt-auto flex items-baseline gap-2 pt-4"><b className="text-xl">{money(p.price)}</b>{off > 0 && <s className="text-sm text-ink/40">{money(p.oldPrice)}</s>}</p>
+                    <ul className="mt-3 space-y-1 text-sm text-ink/80">{p.bundleItems.map((b) => <li key={b.product} className="flex gap-2"><span className="text-gold">◆</span>{b.name}</li>)}</ul>
+                    <p className="mt-auto flex items-baseline gap-2 pt-4"><b className="text-xl">{money(p.price)}</b>{off > 0 && <s className="text-sm text-ink/50">{money(p.oldPrice)}</s>}</p>
                     <span className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-gold transition-all group-hover:gap-3">Get the pack <Arrow /></span>
                   </div>
                 </Link>
@@ -308,62 +285,6 @@ export default function Home() {
           </div>
         </section>
       )}
-
-      {day.length + night.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
-          <Heading eyebrow="Your scent wardrobe" sub="Start with when you will wear it.">Two for the day. <em>Two for after dark.</em></Heading>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {[['By day', 'Light, bright, effortless.', day], ['After dark', 'Warm, bold, unforgettable.', night]].filter(([, , list]) => list.length).map(([tag, line, list]) => (
-              <div key={tag} className="rounded-3xl border border-gold/15 bg-gradient-to-b from-[#1B1222] to-[#0B0710] p-5 sm:p-7">
-                <p className="text-[11px] uppercase tracking-[0.25em] text-gold">{tag}</p>
-                <h3 className="mt-2 font-display text-2xl sm:text-3xl">{line}</h3>
-                <div className="mt-5 space-y-3">
-                  {list.map((p) => (
-                    <Link key={p._id} to={`/product/${p._id}`} className="group flex items-center gap-4 rounded-2xl border border-white/5 bg-white/5 p-3 transition hover:border-gold/50 hover:bg-white/10">
-                      <span className="h-20 w-20 shrink-0 overflow-hidden rounded-xl" style={{ background: `linear-gradient(160deg, ${p.color}66, #0B0710)` }}>
-                        {firstImage(p) ? <img src={firstImage(p)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /> : <Bottle color={p.color} className="h-full p-2" />}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[11px] uppercase tracking-widest text-ink/50">{p.family}</span>
-                        <span className="block truncate font-display text-xl">{p.name}</span>
-                        <span className="text-sm"><b>{money(p.price)}</b>{p.oldPrice > p.price && <s className="ml-2 text-xs text-ink/40">{money(p.oldPrice)}</s>}</span>
-                      </span>
-                      <span className="hidden text-sm text-gold sm:block">Discover →</span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 text-center"><Link to="/shop" className="text-sm font-medium text-gold hover:underline">Can't decide? Explore all fragrances →</Link></p>
-        </section>
-      )}
-
-      {deals.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
-          <Heading eyebrow="On sale now" sub="Limited-time prices on selected fragrances.">Special <em>prices</em></Heading>
-          <div className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-5">
-            {deals.map((p) => <ProductCard key={p._id} p={p} wide />)}
-          </div>
-        </section>
-      )}
-
-      <section className="mx-auto max-w-5xl px-3 pt-16 sm:px-5 sm:pt-24">
-        <Heading eyebrow="The ritual" sub="Three small habits that turn a scent into a signature.">Perfume isn't sprayed. <em>It's placed.</em></Heading>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {[['01', 'Where', 'Pulse points', 'Behind the ears, base of the neck and inner wrists. Body heat lifts the notes.'],
-            ['02', 'How', 'Two sprays, never rub', 'Hold the bottle about 15 cm away. Rubbing your wrists breaks the top notes.'],
-            ['03', 'When', 'Let it unfold', 'Top notes greet you, the heart opens within the hour and the base stays all evening.']].map(([n, k, t, d]) => (
-            <div key={n} className="rounded-3xl border border-gold/15 bg-white/[0.03] p-6 transition duration-300 hover:-translate-y-1 hover:border-gold/50">
-              <span className="font-display text-5xl text-gold/40">{n}</span>
-              <p className="mt-3 text-[11px] uppercase tracking-[0.25em] text-gold">{k}</p>
-              <h3 className="mt-1 font-display text-2xl">{t}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink/65">{d}</p>
-            </div>
-          ))}
-        </div>
-        <blockquote className="mx-auto mt-14 max-w-2xl border-y border-gold/25 py-8 text-center font-display text-2xl italic text-ink/90 sm:text-3xl">A perfume is a piece of clothing no one sees, but everyone remembers.</blockquote>
-      </section>
 
       {reviews.length > 0 && (
         <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
