@@ -49,7 +49,7 @@ export default function ProductCard({ p, wide = false }) {
 
       <div className={`mt-3 flex items-end justify-between gap-2 pb-1 sm:mt-4 sm:gap-3 ${wide ? 'px-2 sm:px-3' : 'px-1'}`}>
         <Link to={`/product/${p._id}`} className="min-w-0">
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 sm:text-[11px]">{p.family}</span>
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 sm:text-[11px]">{p.isBundle ? 'Bundle' : p.family}</span>
           <h3 className="mt-0.5 truncate font-display text-base leading-tight sm:text-xl">{p.name}</h3>
           {p.isBundle && p.bundleItems?.length > 0 && <p className="mt-0.5 truncate text-xs text-ink/55">{p.bundleItems.map((b) => b.name).join(' + ')}</p>}
           <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-sm">

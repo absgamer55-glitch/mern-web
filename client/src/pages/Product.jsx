@@ -108,7 +108,7 @@ export default function Product() {
         </div>
 
         <div className="min-w-0">
-          <span className="inline-block rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">{p.family} · {p.size} ml</span>
+          <span className="inline-block rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">{p.isBundle ? 'Bundle' : `${p.family} · ${p.size} ml`}</span>
           <h1 className="mt-4 font-display text-4xl leading-tight md:text-5xl">{p.name}</h1>
           {rating && rating.count > 0 && (
             <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm">

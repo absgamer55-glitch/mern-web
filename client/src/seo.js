@@ -74,7 +74,7 @@ export function productSeo(p) {
   const imgs = (p.images?.length ? p.images : p.image ? [p.image] : []).map((_, i) => productImageUrl(p, i)).filter(Boolean);
   const notes = [p.top, p.heart, p.base].filter(Boolean).join('; ');
   const description = clip(
-    p.description || `${p.name} is a ${String(p.family).toLowerCase()} perfume (${p.size} ml) from ${SITE.name}.${notes ? ` Notes: ${notes}.` : ''} Pay on delivery.`,
+    p.description || `${p.name} is a ${p.isBundle ? 'bundle pack of perfumes' : `${String(p.family).toLowerCase()} perfume`} (${p.size} ml) from ${SITE.name}.${notes ? ` Notes: ${notes}.` : ''} Pay on delivery.`,
     155
   );
   const url = `${window.location.origin}/product/${p._id}`;
@@ -85,7 +85,7 @@ export function productSeo(p) {
     description: clip(p.description || description, 500),
     ...(imgs.length ? { image: imgs } : {}),
     sku: String(p._id),
-    category: `${p.family} perfume`,
+    category: p.isBundle ? 'Bundle pack' : `${p.family} perfume`,
     brand: { '@type': 'Brand', name: SITE.name },
     offers: {
       '@type': 'Offer',
@@ -100,7 +100,7 @@ export function productSeo(p) {
     jsonLd.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(p.ratingAvg), reviewCount: String(p.ratingCount) };
   }
   return {
-    title: `${p.name} ${p.family} Perfume ${p.size}ml | ${SITE.name}`,
+    title: `${p.name} ${p.isBundle ? 'Bundle Pack' : `${p.family} Perfume ${p.size}ml`} | ${SITE.name}`,
     description,
     image: imgs[0],
     type: 'product',

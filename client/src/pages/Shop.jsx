@@ -7,7 +7,7 @@ import Eyebrow from '../components/Eyebrow.jsx';
 import { useFavs } from '../context/FavContext.jsx';
 import { useSeo, SITE } from '../seo.js';
 
-const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
+const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh', 'Bundle']; // Bundle = the bundle packs
 
 export default function Shop() {
   const [params, setParams] = useSearchParams();
@@ -30,7 +30,7 @@ export default function Shop() {
     loadProducts(true).then((d) => { setAll(d); setState('ok'); }).catch(() => setState('error'));
   }, []);
 
-  const byFamily = family ? all.filter((p) => p.family === family) : all;
+  const byFamily = family === 'Bundle' ? all.filter((p) => p.isBundle) : family ? all.filter((p) => !p.isBundle && p.family === family) : all;
   const result = q.trim() ? searchProducts(byFamily, q) : { items: byFamily, fuzzy: false, closest: false };
 
   const update = (patch) => {
