@@ -33,6 +33,7 @@ export default function Login() {
         {error && <p className="text-sm text-red-700">{error}</p>}
         <button disabled={busy} className="btn-dark w-full">{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
+      <p className="mt-4 text-sm"><Link to="/forgot-password" className="underline">Forgot your password?</Link></p>
       <p className="mt-6 text-sm text-ink/70">New here? <Link to="/register" state={state} className="underline">Create an account</Link></p>
     </div>
   );

@@ -69,4 +69,16 @@ async function sendMail({ to, subject, html, text, headers }) {
   return getTransport().sendMail({ from: fromAddress(), to, subject, html, text, headers });
 }
 
-module.exports = { configured, sendMail, buildMarketingEmail };
+// Password reset email: a plain, branded message with one button.
+async function sendPasswordReset({ to, name, link }) {
+  const first = String(name || '').trim().split(/\s+/)[0] || 'there';
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:auto;padding:24px;color:#14100F">
+<h2 style="font-family:Georgia,serif;margin:0 0 16px">Reset your password</h2>
+<p>Hi ${esc(first)}, we got a request to reset your FD Scents password.</p>
+<p><a href="${esc(link)}" style="display:inline-block;background:#14100F;color:#fff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:bold">Choose a new password</a></p>
+<p style="font-size:13px;color:#5b524c">This link works for 30 minutes. If you did not ask for it, ignore this email and your password stays the same.</p></div>`;
+  const text = `Hi ${first},\n\nReset your FD Scents password: ${link}\n\nThis link works for 30 minutes. If you did not ask for it, ignore this email.`;
+  return sendMail({ to, subject: 'Reset your FD Scents password', html, text });
+}
+
+module.exports = { configured, sendMail, buildMarketingEmail, sendPasswordReset, clientUrl };

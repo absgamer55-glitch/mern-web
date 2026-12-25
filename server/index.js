@@ -14,6 +14,22 @@ const Campaign = require('./models/Campaign');
 
 const app = express();
 app.disable('x-powered-by');
+// Basic security headers (this API only returns JSON, so the rules can be strict).
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+    'Permissions-Policy': 'geolocation=(), camera=(), microphone=()',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    ...(req.secure ? { 'Strict-Transport-Security': 'max-age=15552000; includeSubDomains' } : {}),
+  });
+  next();
+});
+// Tell the owner about weak secrets when the server starts.
+if ((process.env.JWT_SECRET || '').length < 32) console.warn('WARNING: JWT_SECRET is short. Use a random value of 32+ characters.');
+if (/^(admin|password|12345)/i.test(process.env.ADMIN_PASSWORD || '') || (process.env.ADMIN_PASSWORD || '').length < 10) console.warn('WARNING: ADMIN_PASSWORD is weak. Change it, then restart the server.');
 // Behind a host or proxy (Render, Railway, Cloudflare...) set TRUST_PROXY=1 so each visitor gets their own rate limit.
 if (process.env.TRUST_PROXY) app.set('trust proxy', /^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY);
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
@@ -29,6 +45,8 @@ app.use('/api/orders', require('./routes/orders'));
 app.use('/api/tickets', require('./routes/tickets'));
 app.use('/api/marketing', require('./routes/marketing'));
 app.use('/api/settings', require('./routes/settings'));
+app.use('/api/coupons', require('./routes/coupons'));
+app.use('/api/admin', require('./routes/admin'));
 
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
 

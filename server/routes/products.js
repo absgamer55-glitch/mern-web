@@ -27,6 +27,8 @@ const cleanProduct = (b, { create = false } = {}) => {
   if (create || has('price')) d.price = v.num(b.price, 'Price', { min: 0, max: 10000000 });
   if (has('oldPrice')) { const o = v.num(b.oldPrice || 0, 'Old price', { min: 0, max: 10000000 }); d.oldPrice = o > Number(b.price) ? o : 0; }
   if (has('size')) d.size = v.num(b.size, 'Size (ml)', { min: 1, max: 5000 });
+  if (has('costPrice')) d.costPrice = v.int(b.costPrice, 'Cost price', { min: 0, max: 10000000, fallback: 0 });
+  if (has('sku')) d.sku = v.line(b.sku || '', 'SKU', { max: 40 });
   if (has('weight')) d.weight = v.num(b.weight, 'Weight (g)', { min: 1, max: 50000 });
   if (has('stock')) d.stock = v.int(b.stock, 'Stock', { min: 0, max: 1000000 });
   if (has('color')) { if (typeof b.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(b.color)) v.fail('Colour must look like #B8791F'); d.color = b.color; }

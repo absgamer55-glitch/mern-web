@@ -38,7 +38,21 @@ export default function Shop() {
     Object.entries(patch).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
     setParams(next, { replace: true });
   };
-  const shown = saved ? result.items.filter((p) => ids.includes(p._id)) : result.items;
+  const sort = params.get('sort') || '';
+  const inStock = params.get('stock') === '1';
+  const min = Number(params.get('min')) || 0;
+  const max = Number(params.get('max')) || 0;
+  const [limit, setLimit] = useState(12);
+  const base = saved ? result.items.filter((p) => ids.includes(p._id)) : result.items;
+  const filtered = base.filter((p) => (!inStock || p.stock > 0) && p.price >= min && (!max || p.price <= max));
+  const sorters = {
+    'price-asc': (a, b) => a.price - b.price,
+    'price-desc': (a, b) => b.price - a.price,
+    popular: (a, b) => (b.ratingCount || 0) - (a.ratingCount || 0), // most reviewed
+    newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+  };
+  const shown = sorters[sort] ? [...filtered].sort(sorters[sort]) : filtered;
+  const filtering = inStock || min || max || sort;
   const chip = (on) => `shrink-0 whitespace-nowrap rounded-full border px-5 py-2 text-sm font-medium transition ${on ? 'border-ink bg-ink text-white shadow-md' : 'border-ink/10 bg-white hover:border-ink/40'}`;
 
   return (
@@ -56,6 +70,19 @@ export default function Shop() {
         </div>
         <input value={q} onChange={(e) => update({ q: e.target.value })} placeholder="Search by name" className="field sm:!w-56" aria-label="Search fragrances" />
       </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+        <select className="field !w-auto" aria-label="Sort" value={sort} onChange={(e) => update({ sort: e.target.value })}>
+          <option value="">Sort: Featured</option>
+          <option value="newest">Newest first</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="popular">Most reviewed</option>
+        </select>
+        <input type="number" min="0" inputMode="numeric" className="field !w-28" placeholder="Min Rs." aria-label="Minimum price" value={min || ''} onChange={(e) => update({ min: e.target.value })} />
+        <input type="number" min="0" inputMode="numeric" className="field !w-28" placeholder="Max Rs." aria-label="Maximum price" value={max || ''} onChange={(e) => update({ max: e.target.value })} />
+        <label className="flex items-center gap-2"><input type="checkbox" checked={inStock} onChange={(e) => update({ stock: e.target.checked ? '1' : '' })} /> In stock only</label>
+        {filtering && <button className="underline" onClick={() => setParams(q ? { q } : {}, { replace: true })}>Clear filters</button>}
+      </div>
 
       {state === 'ok' && q.trim() && result.closest && shown.length > 0 && <p className="mt-8 rounded-xl bg-glass/60 px-4 py-3 text-sm">No exact match for “{q.trim()}”. These look closest:</p>}
       {state === 'ok' && q.trim() && !result.closest && result.fuzzy && shown.length > 0 && <p className="mt-8 rounded-xl bg-glass/60 px-4 py-3 text-sm">Showing closest matches for “{q.trim()}”.</p>}
@@ -63,8 +90,9 @@ export default function Shop() {
       {state === 'error' && <p className="mt-12">Couldn't load fragrances. Check that the server is running.</p>}
       {state === 'ok' && !shown.length && <p className="mt-12 text-ink/60">{saved ? 'Nothing saved yet. Tap the heart on a fragrance.' : 'Nothing matches. Try another family or clear the search.'}</p>}
       <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
-        {shown.map((p) => <ProductCard key={p._id} p={p} />)}
+        {shown.slice(0, limit).map((p) => <ProductCard key={p._id} p={p} />)}
       </div>
+      {shown.length > limit && <p className="mt-8 text-center"><button className="btn-line" onClick={() => setLimit((n) => n + 12)}>Show more ({shown.length - limit} left)</button></p>}
     </div>
   );
 }

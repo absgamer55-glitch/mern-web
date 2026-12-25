@@ -10,6 +10,8 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 0 },
     oldPrice: { type: Number, default: 0, min: 0 }, // previous price, shown crossed out when higher than price
     size: { type: Number, default: 50 },
+    costPrice: { type: Number, default: 0, min: 0 }, // what one bottle costs the shop (admin only, used for profit)
+    sku: { type: String, default: '', trim: true },
     weight: { type: Number, default: 300, min: 1 }, // packed weight of one bottle in grams (sent to the courier)
     stock: { type: Number, default: 0, min: 0 }, // for a bundle pack this is ignored: see stock.js
     color: { type: String, default: '#B8791F' },

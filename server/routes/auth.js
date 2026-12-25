@@ -6,6 +6,8 @@ const User = require('../models/User');
 const { protect } = require('../middleware/auth');
 const v = require('../validate');
 const limit = require('../rateLimit');
+const mailer = require('../mailer');
+const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 const sign = (user) => jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.role, marketingOptIn: !!u.marketingOptIn });
@@ -47,6 +49,41 @@ router.post('/login', limit.loginIp, limit.loginAccount, async (req, res, next) 
     if (e.name === 'InputError') return res.status(401).json({ message: 'Email or password is wrong' });
     next(e);
   }
+});
+
+// Forgot password. The answer is always the same, so nobody can use it to find out who has an account.
+router.post('/forgot', limit.passwordReset, async (req, res, next) => {
+  const reply = { message: 'If that email has an account, we have sent a link to reset the password.' };
+  try {
+    const email = v.email(req.body.email);
+    const user = await User.findOne({ email });
+    if (user && mailer.configured()) {
+      const token = crypto.randomBytes(32).toString('hex');
+      user.resetTokenHash = sha256(token); // only the hash is stored
+      user.resetExpires = new Date(Date.now() + 30 * 60 * 1000);
+      await user.save();
+      await mailer.sendPasswordReset({ to: user.email, name: user.name, link: `${mailer.clientUrl()}/reset-password/${token}` });
+    } else if (user) console.warn('Password reset asked for, but email (SMTP) is not set up in server/.env');
+    res.json(reply);
+  } catch (e) {
+    if (e.name === 'InputError') return res.json(reply);
+    console.error('Password reset email failed:', e.message);
+    res.json(reply);
+  }
+});
+
+router.post('/reset', limit.passwordReset, async (req, res, next) => {
+  try {
+    const token = typeof req.body.token === 'string' ? req.body.token : '';
+    const password = v.password(req.body.password, 'New password');
+    const user = token && await User.findOne({ resetTokenHash: sha256(token), resetExpires: { $gt: new Date() } });
+    if (!user) return res.status(400).json({ message: 'This reset link is invalid or has expired. Please ask for a new one.' });
+    user.password = await bcrypt.hash(password, 10);
+    user.resetTokenHash = '';
+    user.resetExpires = null;
+    await user.save();
+    res.json({ message: 'Password changed. You can sign in now.' });
+  } catch (e) { next(e); }
 });
 
 router.get('/me', protect, (req, res) => res.json({ user: publicUser(req.user) }));

@@ -131,16 +131,25 @@ export default function Product() {
               <span className="w-8 text-center">{qty}</span>
               <button className="px-4 py-3" onClick={() => setQty((q) => Math.min(p.stock || 1, q + 1))} aria-label="More">+</button>
             </div>
-            <button disabled={soldOut} className="btn cta-shine flex-1 bg-gradient-to-r from-[#F6D58E] to-[#D99A32] text-night disabled:opacity-50" onClick={async () => {
+            <button disabled={soldOut} className="btn-line flex-1" onClick={async () => {
+              setCartMsg('');
+              const r = await add(p, qty);
+              if (r === true) setCartMsg('added');
+              else if (typeof r === 'string') setCartMsg(r);
+            }}>
+              {soldOut ? 'Sold out' : 'Add to cart'}
+            </button>
+            <button disabled={soldOut} className="btn cta-shine w-full bg-gradient-to-r from-[#F6D58E] to-[#D99A32] text-night disabled:opacity-50" onClick={async () => {
               setCartMsg('');
               const r = await add(p, qty);
               if (r === true) nav('/cart');
               else if (typeof r === 'string') setCartMsg(r);
             }}>
-              {soldOut ? 'Sold out' : 'Add to cart'}
+              {soldOut ? 'Sold out' : 'Buy now'}
             </button>
           </div>
-          {cartMsg && <p className="mt-3 text-sm text-red-400" role="alert">{cartMsg}</p>}
+          {cartMsg === 'added' && <p className="mt-3 text-sm text-[#34D399]" role="status">Added to your cart. <Link to="/cart" className="underline">View cart</Link></p>}
+          {cartMsg && cartMsg !== 'added' && <p className="mt-3 text-sm text-red-400" role="alert">{cartMsg}</p>}
           {!soldOut && p.stock < 6 && <p className="mt-3 text-sm font-medium text-[#FF8FB3]">Only {p.stock} left.</p>}
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -189,6 +198,13 @@ export default function Product() {
             </div>
           )}
         </section>
+      )}
+
+      {!soldOut && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-gold/30 bg-[#0F0A14]/95 px-4 py-3 backdrop-blur md:hidden">
+          <div className="min-w-0 flex-1"><p className="truncate text-sm">{p.name}</p><b className="text-gold">{money(p.price)}</b></div>
+          <button className="btn cta-shine bg-gradient-to-r from-[#F6D58E] to-[#D99A32] !py-2.5 text-night" onClick={async () => { const r = await add(p, qty); if (r === true) nav('/cart'); else if (typeof r === 'string') setCartMsg(r); }}>Buy now</button>
+        </div>
       )}
 
       <Reviews productId={p._id} onSummary={setRating} />

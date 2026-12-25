@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { track } from '../pixel.js';
+import { track, trackPurchase, metaCookies } from '../pixel.js';
 import { useDelivery, deliveryOf } from '../useDelivery.js';
 import { api, money } from '../api.js';
 import { payText } from '../payments.js';
@@ -14,13 +14,24 @@ export default function Cart() {
   useSeo({ title: 'Your cart | FD Scents', noindex: true });
   const { items, loading, setQty, remove, clear, total } = useCart();
   const delivery = useDelivery();
+  const checkoutSent = useRef(false);
+  useEffect(() => {
+    if (checkoutSent.current || !items.length) return;
+    checkoutSent.current = true;
+    track('InitiateCheckout', { value: total, currency: 'PKR', content_type: 'product', content_ids: items.map((i) => i._id), num_items: items.reduce((n, i) => n + i.qty, 0) });
+  }, [items, total]);
   const deliveryFee = deliveryOf(items, delivery.fee, total, delivery.freeOver);
   const chargeable = deliveryOf(items, delivery.fee) > 0; // would delivery cost anything without the free-over offer?
   const toFree = delivery.freeOver - total;
-  const grandTotal = total + deliveryFee; // the server works this out again when the order is placed
+  const [coupon, setCoupon] = useState(null); // { code, discount, freeShipping } once applied
+  const [code, setCode] = useState('');
+  const [couponMsg, setCouponMsg] = useState('');
+  const discount = coupon?.discount || 0;
+  const payFee = coupon?.freeShipping ? 0 : deliveryFee;
+  const grandTotal = total - discount + payFee; // the server works this out again when the order is placed
   const { user, loading: authLoading } = useAuth();
   const nav = useNavigate();
-  const [form, setForm] = useState({ name: user?.name || '', phone: '', address: '', city: '' });
+  const [form, setForm] = useState({ name: user?.name || '', phone: '', address: '', city: '', province: '' });
   const [methods, setMethods] = useState([]);
   const [cities, setCities] = useState([]);
   const [method, setMethod] = useState('cod');
@@ -43,6 +54,14 @@ export default function Cart() {
     }).catch(() => {});
   }, []);
 
+  const applyCoupon = async (c = code) => {
+    setCouponMsg('');
+    try { setCoupon(await api('/coupons/validate', { method: 'POST', body: { code: c, subtotal: total } })); setCode(''); }
+    catch (e) { setCoupon(null); setCouponMsg(e.message); }
+  };
+  // The cart changed: check the coupon again for the new total.
+  useEffect(() => { if (coupon) applyCoupon(coupon.code); }, [total]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const sel = methods.find((m) => m.id === method);
   const wallet = sel?.kind === 'wallet' && sel.enabled;
@@ -59,11 +78,11 @@ export default function Cart() {
       const order = await api('/orders', {
         method: 'POST',
         body: {
-          items: items.map((i) => ({ product: i._id, qty: i.qty })), shipping: form,
-          paymentMethod: method, ...(wallet ? { transactionId: tid, payerNumber: payer } : {}),
+          items: items.map((i) => ({ product: i._id, qty: i.qty })), shipping: form, ...(coupon ? { coupon: coupon.code } : {}),
+          ...metaCookies(), paymentMethod: method, ...(wallet ? { transactionId: tid, payerNumber: payer } : {}),
         },
       });
-      track('Purchase', { value: order.total, currency: 'PKR', content_type: 'product', content_ids: order.items.map((i) => String(i.product)), num_items: order.items.reduce((n, i) => n + i.qty, 0) });
+      if (method !== 'card') trackPurchase(order); // a card order is counted once it is paid (payment result page)
       clear(); setTid(''); setPayer('');
       if (method === 'card') {
         try {
@@ -132,6 +151,11 @@ export default function Cart() {
               {[['name', 'Full name'], ['phone', 'Phone'], ['address', 'Address'], ['city', 'City']].map(([k, l]) => (
                 <div key={k}><label className="label" htmlFor={k}>{l}</label><input id={k} className="field" value={form[k]} onChange={set(k)} required list={k === 'city' ? 'city-list' : undefined} autoComplete={k === 'city' ? 'off' : undefined} /></div>
               ))}
+              <div><label className="label" htmlFor="province">Province</label>
+                <select id="province" className="field" value={form.province} onChange={set('province')} required>
+                  <option value="">Choose your province</option>
+                  {['Punjab', 'Sindh', 'Khyber Pakhtunkhwa', 'Balochistan', 'Islamabad Capital Territory', 'Azad Kashmir', 'Gilgit-Baltistan'].map((p) => <option key={p}>{p}</option>)}
+                </select></div>
               <datalist id="city-list">{cities.map((c) => <option key={c} value={c} />)}</datalist>
             </div>
 
@@ -166,13 +190,25 @@ export default function Cart() {
 
             <div className="space-y-1 border-t border-ink/10 pt-4 text-sm text-ink/70">
               <div className="flex justify-between"><span>Subtotal</span><span>{money(total)}</span></div>
-              <div className="flex justify-between"><span>Delivery</span><span>{deliveryFee ? money(deliveryFee) : 'Free'}</span></div>
+              <div className="flex justify-between"><span>Delivery</span><span>{payFee ? money(payFee) : 'Free'}</span></div>
+              {discount > 0 && <div className="flex justify-between text-[#34D399]"><span>Coupon {coupon.code}</span><span>− {money(discount)}</span></div>}
               {delivery.freeOver > 0 && chargeable && (
                 <div className="rounded-xl border border-[#34D399]/50 bg-[#34D399]/10 px-3 py-2 text-sm">
                   {toFree > 0 ? <>Add <b>{money(toFree)}</b> more for <b>free delivery</b></> : <b className="text-[#34D399]">You got free delivery!</b>}
                   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full bg-[#34D399] transition-all" style={{ width: `${Math.min(100, (total / delivery.freeOver) * 100)}%` }} /></div>
                 </div>
               )}
+            </div>
+            <div className="border-t border-ink/10 pt-4">
+              {coupon ? (
+                <p className="flex items-center justify-between text-sm"><span>Coupon <b>{coupon.code}</b> applied{coupon.freeShipping ? ' (free delivery)' : ''}</span><button type="button" className="underline" onClick={() => setCoupon(null)}>Remove</button></p>
+              ) : (
+                <div className="flex gap-2">
+                  <input className="field" placeholder="Coupon code" aria-label="Coupon code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+                  <button type="button" disabled={!code.trim()} onClick={() => applyCoupon()} className="btn-line shrink-0 !py-2">Apply</button>
+                </div>
+              )}
+              {couponMsg && <p className="mt-2 text-sm text-red-400" role="alert">{couponMsg}</p>}
             </div>
             <div className="flex justify-between border-t border-ink/10 pt-4 text-lg"><span>Total</span><span>{money(grandTotal)}</span></div>
             {error && <p className="text-sm text-red-700" role="alert">{error}</p>}

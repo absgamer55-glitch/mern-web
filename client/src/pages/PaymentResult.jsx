@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
+import { trackPurchase } from '../pixel.js';
 import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
@@ -21,7 +22,7 @@ export default function PaymentResult({ cancelled = false }) {
       try {
         const r = await api(`/orders/${id}/verify-payment`, { method: 'POST' });
         if (stop) return;
-        if (r.paid) setPhase('paid');
+        if (r.paid) { setPhase('paid'); trackPurchase(r.order); }
         else if (++tries < 6) setTimeout(run, 3000);
         else setPhase('pending');
       } catch (e) {

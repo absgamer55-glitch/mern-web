@@ -11,7 +11,7 @@ const STEPS = ['pending', 'confirmed', 'shipped', 'delivered'];
 
 function Progress({ status }) {
   if (status === 'cancelled' || status === 'returned') return <span className="rounded-full bg-glass px-3 py-1 text-sm capitalize">{status}</span>;
-  const at = STEPS.indexOf(status);
+  const at = STEPS.indexOf(status === 'packed' ? 'confirmed' : status); // packed shows as confirmed for the customer
   return (
     <ol className="flex w-full max-w-md items-center" aria-label={`Order status: ${status}`}>
       {STEPS.map((s, i) => (
@@ -125,7 +125,7 @@ export default function Orders() {
       });
   }, [state]);
 
-  const active = orders.filter((o) => ['pending', 'confirmed', 'shipped'].includes(o.status));
+  const active = orders.filter((o) => ['pending', 'confirmed', 'packed', 'shipped'].includes(o.status));
   const delivered = orders.filter((o) => o.status === 'delivered');
   const closed = orders.filter((o) => ['cancelled', 'returned'].includes(o.status));
 
@@ -154,7 +154,7 @@ export default function Orders() {
         </div>
       )}
       {!compact && canCancel(o) && cancelFor !== o._id && <button onClick={() => { setCancelFor(o._id); setNote(''); }} className="btn-line mt-3 !py-2 !text-red-700">Cancel order</button>}
-      {!compact && o.status === 'shipped' && <p className="mt-3 rounded-xl bg-glass px-3 py-2 text-ink/70">This order has been shipped, so it can no longer be cancelled.</p>}
+      {!compact && ['packed', 'shipped'].includes(o.status) && <p className="mt-3 rounded-xl bg-glass px-3 py-2 text-ink/70">This order is already packed or shipped, so it can no longer be cancelled online. Please contact support.</p>}
       {cancelFor === o._id && (
         <div className="mt-3 rounded-2xl border border-red-300/60 bg-red-500/5 p-4">
           <p className="font-medium">Why are you cancelling?</p>

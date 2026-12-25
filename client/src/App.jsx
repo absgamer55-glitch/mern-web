@@ -16,6 +16,8 @@ import Profile from './pages/Profile.jsx';
 import Support from './pages/Support.jsx';
 import Orders from './pages/Orders.jsx';
 import PaymentResult from './pages/PaymentResult.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
 import Unsubscribe from './pages/Unsubscribe.jsx';
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import ReturnPolicy from './pages/ReturnPolicy.jsx';
@@ -43,7 +45,7 @@ function NotFound() {
 export default function App() {
   // Sign in / sign up are clean pages: no footer.
   const { pathname } = useLocation();
-  const bare = ['/login', '/register'].includes(pathname);
+  const bare = ['/login', '/register', '/forgot-password'].includes(pathname) || pathname.startsWith('/reset-password/');
   const firstView = useRef(true); // the pixel in index.html already counted the first page
   useEffect(() => { if (firstView.current) { firstView.current = false; return; } track('PageView'); }, [pathname]);
   return (
@@ -60,6 +62,8 @@ export default function App() {
           <Route path="/returns" element={<ReturnPolicy />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
           <Route path="/profile" element={<Protected><Profile /></Protected>} />
           <Route path="/orders" element={<Protected><Orders /></Protected>} />

@@ -26,6 +26,10 @@ module.exports = {
     keyGenerator: (req) => `${req.ip}|${String(req.body?.email || '').toLowerCase().slice(0, 254)}`,
   }),
   register: make(HOUR, 15, 'Too many accounts created from this connection. Please try again later.'),
+  passwordReset: make(HOUR, 5, 'Too many reset requests. Please try again in an hour.', {
+    keyGenerator: (req) => `${req.ip}|${String(req.body?.email || '').toLowerCase().slice(0, 254)}`,
+  }),
+  coupon: make(15 * MIN, 30, 'Too many coupon tries. Please wait a few minutes.'),
   accountChange: make(15 * MIN, 20, 'Too many changes. Please try again in a few minutes.'),
   unsubscribe: make(HOUR, 30, 'Too many requests. Please try again later.'),
   order: make(HOUR, 20, 'Too many orders from this connection. Please try again later.'),

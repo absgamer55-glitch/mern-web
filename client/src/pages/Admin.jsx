@@ -7,15 +7,18 @@ import TicketThread from '../components/TicketThread.jsx';
 import BannersAdmin from '../components/BannersAdmin.jsx';
 import EmailAdmin from '../components/EmailAdmin.jsx';
 import SettingsAdmin from '../components/SettingsAdmin.jsx';
+import CouponsAdmin from '../components/CouponsAdmin.jsx';
+import DashboardAdmin from '../components/DashboardAdmin.jsx';
+import { printOrder, exportOrdersCsv } from '../orderPrint.js';
 import OrderFilters from '../components/OrderFilters.jsx';
 import { emptyFilter, filterByStatus, filterByTime, isFiltered } from '../orderFilters.js';
 import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
-const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'returned'];
+const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'returned'];
 const MAX_PHOTOS = 4;
-const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', oldPrice: '', size: 50, weight: 300, stock: 10, color: '#B8791F', image: '', images: [], featured: false, deliveryFee: '', isBundle: false, bundleItems: [] };
+const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', oldPrice: '', size: 50, weight: 300, stock: 10, color: '#B8791F', image: '', images: [], featured: false, costPrice: '', sku: '', deliveryFee: '', isBundle: false, bundleItems: [] };
 
 // Insta World: book, refresh, print the label, or cancel, straight from the order.
 function InstaWorldActions({ order, onChange, onMsg }) {
@@ -80,7 +83,7 @@ function TrackingEditor({ order, onSave }) {
 
 export default function Admin() {
   useSeo({ title: 'Admin | FD Scents', noindex: true });
-  const [tab, setTab] = useState('products');
+  const [tab, setTab] = useState('dashboard');
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [tickets, setTickets] = useState([]);
@@ -127,7 +130,7 @@ export default function Admin() {
 
   const save = async (e) => {
     e.preventDefault(); setMsg('');
-    const body = { ...form, image: '', price: Number(form.price), oldPrice: Number(form.oldPrice) || 0, size: Number(form.size), weight: Number(form.weight) || 300, deliveryFee: form.deliveryFee === '' ? null : Number(form.deliveryFee), stock: Number(form.stock) };
+    const body = { ...form, image: '', price: Number(form.price), oldPrice: Number(form.oldPrice) || 0, size: Number(form.size), weight: Number(form.weight) || 300, deliveryFee: form.deliveryFee === '' ? null : Number(form.deliveryFee), costPrice: Number(form.costPrice) || 0, sku: form.sku, stock: Number(form.stock) };
     ['_id', '__v', 'createdAt', 'updatedAt'].forEach((k) => delete body[k]);
     try {
       await api(editing ? `/products/${editing}` : '/products', { method: editing ? 'PUT' : 'POST', body });
@@ -145,7 +148,7 @@ export default function Admin() {
     try {
       const full = await api(`/products/${p._id}`);
       const images = full.images?.length ? full.images : full.image ? [full.image] : [];
-      setEditing(p._id); setForm({ ...blank, ...full, images, image: '', deliveryFee: full.deliveryFee ?? '', bundleItems: (full.bundleItems || []).map((b) => String(b.product)) });
+      setEditing(p._id); setForm({ ...blank, ...full, images, image: '', deliveryFee: full.deliveryFee ?? '', costPrice: full.costPrice ?? '', sku: full.sku || '', bundleItems: (full.bundleItems || []).map((b) => String(b.product)) });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) { setMsg(err.message); }
   };
@@ -198,10 +201,12 @@ export default function Admin() {
       <Eyebrow className="mb-4">Dashboard</Eyebrow>
       <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Admin <em>panel</em></h1>
       <div className="mt-6 flex flex-wrap gap-2">
+        {tabBtn('dashboard', 'Dashboard')}
         {tabBtn('products', `Products (${products.length})`)}
         {tabBtn('orders', `Orders (${orders.length})${awaiting ? ` · ${awaiting} to verify` : ''}`)}
         {tabBtn('tickets', `Tickets (${tickets.filter((t) => t.status !== 'closed').length} open)`)}
         {tabBtn('banners', 'Banners & offers')}
+        {tabBtn('coupons', 'Coupons')}
         {tabBtn('email', 'Email')}
         {tabBtn('settings', 'Settings')}
       </div>
@@ -218,6 +223,8 @@ export default function Admin() {
               <div><label className="label">Price (Rs.)</label><input type="number" min="0" step="0.01" className="field" value={form.price} onChange={set('price')} required /></div>
               <div><label className="label">Old price (Rs.) <span className="font-normal text-ink/50">optional</span></label><input type="number" min="0" step="0.01" className="field" value={form.oldPrice || ''} onChange={set('oldPrice')} placeholder="Shows a sale badge" /></div>
               <div><label className="label">Size (ml)</label><input type="number" min="1" className="field" value={form.size} onChange={set('size')} /></div>
+              <div><label className="label">Cost price (Rs., only you see it)</label><input type="number" min="0" className="field" value={form.costPrice} onChange={set('costPrice')} /></div>
+              <div><label className="label">SKU</label><input className="field" maxLength={40} value={form.sku} onChange={set('sku')} /></div>
               <div><label className="label">Delivery fee (Rs.)</label><input type="number" min="0" className="field" placeholder="Store default" value={form.deliveryFee} onChange={set('deliveryFee')} /><p className="mt-1 text-xs text-ink/60">Empty = store default. 0 = free delivery for this fragrance.</p></div>
               <div><label className="label">Weight (grams, packed)</label><input type="number" min="1" className="field" value={form.weight} onChange={set('weight')} required /></div>
               {form.isBundle
@@ -326,6 +333,7 @@ export default function Admin() {
             <p className="text-sm text-ink/60">Insta World parcels update when a customer opens their order, or here:</p>
             <button className="btn-line !py-2" onClick={syncIW}>Update all Insta World parcels</button>
           </div>
+          <p className="mb-3"><button onClick={() => exportOrdersCsv(shownOrders)} className="btn-line !py-2">Download these {shownOrders.length} orders (CSV)</button></p>
           <OrderFilters filter={oFilter} onChange={setOFilter} statuses={STATUSES} counts={statusCounts} total={orders.length} shown={shownOrders.length} />
           {shownOrders.length > 0 && <p className="text-sm text-ink/60">Value of these orders (without cancelled and returned): <b className="text-ink">{money(shownValue)}</b></p>}
           {!orders.length && <p className="text-ink/60">No orders yet.</p>}
@@ -336,11 +344,15 @@ export default function Admin() {
             <div key={o._id} className="rounded-3xl border border-ink/10 bg-white p-5 shadow-sm text-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div><b>{o.user?.name || 'Deleted user'}</b> · {o.user?.email} · {new Date(o.createdAt).toLocaleString()}</div>
+                <span className="flex flex-wrap items-center gap-2">
+                  <button onClick={() => printOrder(o, 'invoice')} className="btn-line !py-1.5 !text-xs">Invoice</button>
+                  <button onClick={() => printOrder(o, 'slip')} className="btn-line !py-1.5 !text-xs">Packing slip</button>
                 <select value={o.status} onChange={(e) => setStatus(o._id, e.target.value)} className="field !w-40 capitalize" aria-label="Order status">
                   {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
+                </span>
               </div>
-              <p className="mt-2">{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')} — <b>{money(o.total)}</b>{o.cancelledBy === 'customer' && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">Cancelled by customer: {o.cancelReason}{o.cancelNote ? ` (${o.cancelNote})` : ''}</span>}{o.subtotal != null && <span className="text-ink/60"> ({o.deliveryFee ? `incl. ${money(o.deliveryFee)} delivery` : 'free delivery'})</span>}</p>
+              <p className="mt-2">{o.items.map((i) => `${i.name} × ${i.qty}`).join(', ')} — <b>{money(o.total)}</b>{o.coupon && <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs">Coupon {o.coupon}: − {money(o.discount)}</span>}{o.cancelledBy === 'customer' && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">Cancelled by customer: {o.cancelReason}{o.cancelNote ? ` (${o.cancelNote})` : ''}</span>}{o.subtotal != null && <span className="text-ink/60"> ({o.deliveryFee ? `incl. ${money(o.deliveryFee)} delivery` : 'free delivery'})</span>}</p>
               <p className="mt-1 text-ink/60">Deliver to {o.shipping?.name}, {o.shipping?.address}, {o.shipping?.city} · {o.shipping?.phone}</p>
               <InstaWorldActions order={o} onChange={patchOrder} onMsg={setMsg} />
               <TrackingEditor key={`${o._id}-${o.trackingNumber}-${o.courier}`} order={o} onSave={saveTracking} />
@@ -359,6 +371,8 @@ export default function Admin() {
         </div>
       )}
       {tab === 'banners' && <BannersAdmin onMsg={setMsg} />}
+      {tab === 'dashboard' && <DashboardAdmin onMsg={setMsg} />}
+      {tab === 'coupons' && <CouponsAdmin onMsg={setMsg} />}
       {tab === 'email' && <EmailAdmin onMsg={setMsg} />}
       {tab === 'settings' && <SettingsAdmin onMsg={setMsg} />}
       {tab === 'tickets' && (

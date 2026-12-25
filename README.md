@@ -201,3 +201,24 @@ placed with. Cash-on-delivery parcels book with the full total (items + delivery
 Google shows the small round logo next to your site name from `/favicon.ico` (also `favicon.svg`, `favicon-48.png`, `favicon-96.png`).
 After you deploy, open Search Console > URL Inspection, enter your home page and press **Request indexing**. Google can take
 a few days to a few weeks to swap the grey globe for your logo.
+
+## Forgot password
+
+Customers use **Sign in > Forgot your password?**. The link is emailed (valid 30 minutes, single use), so the SMTP settings above must be in `server/.env`. Without them no email can be sent.
+
+## Meta Pixel and Conversions API
+
+- The pixel is in `client/index.html`. The website sends PageView, ViewContent, AddToCart, InitiateCheckout and Purchase.
+- Purchase is sent once per order, with the order id as its event id. A card order is counted only once it is paid.
+- To also send Purchase from the server (Conversions API), add to `server/.env`:
+
+      META_PIXEL_ID=your pixel id
+      META_CAPI_TOKEN=access token made in Events Manager > Settings > Conversions API
+      META_TEST_EVENT_CODE=TEST12345   # only while testing, then remove
+
+  The token is a secret: it lives only on the server, never in the website. Browser and server send the same event id, so Meta counts each purchase once.
+
+## Security notes
+
+- `JWT_SECRET` should be a random value of 32+ characters and `ADMIN_PASSWORD` a strong password. The server prints a warning at start if they are weak.
+- `.env` must never be committed. If it ever was, change every secret in it.
