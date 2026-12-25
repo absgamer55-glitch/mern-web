@@ -7,7 +7,7 @@ let cachedAt = 0;
 let inflight = null;
 
 export function loadProducts(force = false) {
-  if (cache && !force && Date.now() - cachedAt < 60000) return Promise.resolve(cache);
+  if (cache && !force && Date.now() - cachedAt < 300000) return Promise.resolve(cache);
   if (!inflight) {
     inflight = api('/products')
       .then((d) => { cache = d; cachedAt = Date.now(); inflight = null; return d; })

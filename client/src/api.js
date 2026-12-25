@@ -4,14 +4,15 @@ export async function api(path, { method = 'GET', body } = {}) {
   const token = localStorage.getItem('token');
   const res = await fetch(BASE + path, {
     method,
-    cache: 'no-store', // always ask the server; avoids stale cached/304 responses
+    cache: token ? 'no-store' : 'default', // visitors may reuse the 5-minute public cache
     headers: {
-      'Content-Type': 'application/json',
+      ...(body ? { 'Content-Type': 'application/json' } : {}), // plain GETs then need no preflight
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
-  const data = await res.json().catch(() => ({}));
+  // Photo addresses from the server are relative to the API.
+  const data = await res.text().then((t) => JSON.parse(t, (k, v) => (typeof v === 'string' && /^\/products\/[a-f0-9]{24}\/image\//.test(v) ? BASE + v : v))).catch(() => ({}));
   if (!res.ok) throw new Error(data.message || 'Something went wrong');
   return data;
 }

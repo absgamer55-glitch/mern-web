@@ -6,6 +6,7 @@ import { COURIERS } from '../couriers.js';
 import TicketThread from '../components/TicketThread.jsx';
 import BannersAdmin from '../components/BannersAdmin.jsx';
 import EmailAdmin from '../components/EmailAdmin.jsx';
+import ContentAdmin from '../components/ContentAdmin.jsx';
 import SettingsAdmin from '../components/SettingsAdmin.jsx';
 import CouponsAdmin from '../components/CouponsAdmin.jsx';
 import DashboardAdmin from '../components/DashboardAdmin.jsx';
@@ -95,7 +96,7 @@ export default function Admin() {
   const [imgBusy, setImgBusy] = useState(false);
 
   const load = () => {
-    api('/products').then(setProducts).catch((e) => setMsg(e.message));
+    api('/products/admin/all').then(setProducts).catch((e) => setMsg(e.message));
     api('/orders').then(setOrders).catch((e) => setMsg(e.message));
     api('/tickets').then(setTickets).catch((e) => setMsg(e.message));
   };
@@ -146,7 +147,7 @@ export default function Admin() {
   // The list only carries the cover photo, so load the full product before editing.
   const edit = async (p) => {
     try {
-      const full = await api(`/products/${p._id}`);
+      const full = await api(`/products/admin/${p._id}`);
       const images = full.images?.length ? full.images : full.image ? [full.image] : [];
       setEditing(p._id); setForm({ ...blank, ...full, images, image: '', deliveryFee: full.deliveryFee ?? '', costPrice: full.costPrice ?? '', sku: full.sku || '', bundleItems: (full.bundleItems || []).map((b) => String(b.product)) });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -208,6 +209,7 @@ export default function Admin() {
         {tabBtn('banners', 'Banners & offers')}
         {tabBtn('coupons', 'Coupons')}
         {tabBtn('email', 'Email')}
+        {tabBtn('content', 'FAQ & pages')}
         {tabBtn('settings', 'Settings')}
       </div>
       {msg && <p className="mt-4 rounded-xl bg-glass px-4 py-3 text-sm" role="status">{msg}</p>}
@@ -374,6 +376,7 @@ export default function Admin() {
       {tab === 'dashboard' && <DashboardAdmin onMsg={setMsg} />}
       {tab === 'coupons' && <CouponsAdmin onMsg={setMsg} />}
       {tab === 'email' && <EmailAdmin onMsg={setMsg} />}
+      {tab === 'content' && <ContentAdmin onMsg={setMsg} />}
       {tab === 'settings' && <SettingsAdmin onMsg={setMsg} />}
       {tab === 'tickets' && (
         <div className="mt-8 space-y-5">

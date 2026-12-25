@@ -12,7 +12,7 @@ router.param('product', v.idParam);
 async function view(userId) {
   const cart = await Cart.findOne({ user: userId }).populate({
     path: 'items.product',
-    select: { name: 1, price: 1, oldPrice: 1, color: 1, size: 1, stock: 1, isBundle: 1, bundleItems: 1, deliveryFee: 1, image: 1, images: { $slice: 1 } },
+    select: { name: 1, price: 1, oldPrice: 1, color: 1, size: 1, stock: 1, isBundle: 1, bundleItems: 1, deliveryFee: 1, image: 1, updatedAt: 1, images: { $slice: 1 } },
   });
   if (!cart) return { items: [] };
 
@@ -32,7 +32,7 @@ async function view(userId) {
       color: i.product.color,
       size: i.product.size,
       stock: i.product.stock,
-      image: (i.product.images && i.product.images[0]) || i.product.image || '',
+      image: ((u) => (!u || /^https?:/i.test(u) ? u : `/products/${i.product._id}/image/0?w=300&v=${new Date(i.product.updatedAt || 0).getTime()}`))(i.product.images?.[0] || i.product.image || ''),
       qty: i.qty,
     })),
   };

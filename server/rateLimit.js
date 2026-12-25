@@ -18,7 +18,7 @@ const HOUR = 60 * MIN;
 
 module.exports = {
   // Everything under /api (generous: many phones share one address on mobile networks).
-  api: make(15 * MIN, 1500, 'Too many requests. Please wait a few minutes and try again.'),
+  api: make(15 * MIN, 1500, 'Too many requests. Please wait a few minutes and try again.', { skip: (req) => req.method === 'GET' && /\/image(\/\d+)?$/.test(req.path) }),
   // Sign in: only failed attempts count. Per address, and per address + email so one account cannot be guessed.
   loginIp: make(15 * MIN, 60, 'Too many sign-in attempts. Please try again in 15 minutes.', { skipSuccessfulRequests: true }),
   loginAccount: make(15 * MIN, 8, 'Too many wrong passwords for this account. Please try again in 15 minutes.', {

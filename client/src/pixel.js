@@ -1,7 +1,10 @@
 // Meta (Facebook) Pixel helper. The pixel itself is loaded in index.html.
 export const track = (event, data, eventID) => {
+  try { gaEvent(event, data, eventID); } catch { /* same rule */ }
   try { if (typeof window !== 'undefined' && window.fbq) window.fbq('track', event, data, eventID ? { eventID } : undefined); } catch { /* tracking must never break the shop */ }
 };
+
+import { gaEvent } from './ga.js';
 
 // Purchase is sent once per order. The order id is the event id, the same id the server sends to
 // Meta's Conversions API, so Meta counts it once. A refresh of the page cannot send it again.
@@ -14,6 +17,7 @@ export const trackPurchase = (order) => {
   track('Purchase', {
     value: order.total, currency: 'PKR', content_type: 'product',
     content_ids: order.items.map((i) => String(i.product)), num_items: order.items.reduce((n, i) => n + i.qty, 0),
+    contents: order.items.map((i) => ({ id: String(i.product), name: i.name, item_price: i.price, quantity: i.qty })),
   }, String(order._id));
 };
 

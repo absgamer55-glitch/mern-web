@@ -79,7 +79,7 @@ router.get('/stats', async (req, res, next) => {
 router.get('/expenses', async (req, res, next) => {
   try {
     const { filter } = range(req.query);
-    res.json(await Expense.find(Object.keys(filter).length ? { date: filter } : {}).sort({ date: -1 }).limit(200));
+    res.json(await Expense.find(Object.keys(filter).length ? { date: filter } : {}).sort({ date: -1 }).limit(200).lean());
   } catch (e) { next(e); }
 });
 router.post('/expenses', async (req, res, next) => {

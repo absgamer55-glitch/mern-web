@@ -1,4 +1,6 @@
 const router = require('express').Router();
+const sharp = require('sharp');
+const { cached } = require('../cache');
 const { withStock } = require('../stock');
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
@@ -60,13 +62,39 @@ async function withBundle(b, d) {
   return d;
 }
 
-router.get('/', async (req, res, next) => {
+const PHOTO = (id, n, at, w) => `/products/${id}/image/${n}?w=${w}&v=${new Date(at || 0).getTime()}`;
+
+// Light list: no Base64 leaves the database, only the first photo's address.
+async function lightList(filter, admin) {
+  const rows = await Product.aggregate([
+    { $match: filter },
+    { $sort: { createdAt: -1 } },
+    { $addFields: { first: { $ifNull: [{ $arrayElemAt: ['$images', 0] }, { $ifNull: ['$image', ''] }] } } },
+    { $addFields: { head: { $substrCP: ['$first', 0, 4] } } },
+    { $addFields: { link: { $cond: [{ $eq: ['$head', 'http'] }, '$first', ''] } } },
+    { $project: { first: 0, image: 0, images: 0, __v: 0, ...(admin ? {} : { costPrice: 0 }) } },
+  ]);
+  return rows.map(({ head, link, ...p }) => ({ ...p, images: head ? [link || PHOTO(p._id, 0, p.updatedAt, 600)] : [] }));
+}
+
+router.get('/admin/all', protect, adminOnly, async (req, res, next) => {
+  try { res.json(await withStock(await lightList({}, true))); } catch (e) { next(e); }
+});
+router.get('/admin/:id', protect, adminOnly, async (req, res, next) => {
+  try {
+    const p = await Product.findById(req.params.id).lean();
+    if (!p) return res.status(404).json({ message: 'Fragrance not found' });
+    res.json(await withStock(p));
+  } catch (e) { next(e); }
+});
+
+router.get('/', cached, async (req, res, next) => {
   try {
     const { family, q } = req.query;
     const filter = {};
-    if (family) filter.family = family;
+    if (family) filter.family = String(family);
     if (q) filter.name = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    res.json(await withStock(await Product.find(filter).select({ images: { $slice: 1 } }).sort({ createdAt: -1 })));
+    res.json(await withStock(await lightList(filter)));
   } catch (e) { next(e); }
 });
 
@@ -98,10 +126,10 @@ function cleanBanner(b) {
 }
 
 // What visitors see: active banners that have not ended. Images are loaded separately.
-router.get('/banners', async (req, res, next) => {
+router.get('/banners', cached, async (req, res, next) => {
   try {
     const now = new Date();
-    res.json(await Banner.find({ active: true, $or: [{ endsAt: null }, { endsAt: { $gt: now } }] }).select('-image').sort({ sort: 1, createdAt: -1 }));
+    res.json(await Banner.find({ active: true, $or: [{ endsAt: null }, { endsAt: { $gt: now } }] }).select('-image -__v').sort({ sort: 1, createdAt: -1 }).lean());
   } catch (e) { next(e); }
 });
 
@@ -111,13 +139,8 @@ router.get('/banners/all', protect, adminOnly, async (req, res, next) => {
 
 router.get('/banners/:bid/image', async (req, res, next) => {
   try {
-    const b = await Banner.findById(req.params.bid).select('image');
-    if (!b?.image) return res.status(404).end();
-    if (/^https?:\/\//i.test(b.image)) return res.redirect(302, b.image);
-    const m = b.image.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
-    if (!m) return res.status(404).end();
-    res.set('Cache-Control', 'public, max-age=3600');
-    res.type(m[1]).send(Buffer.from(m[2], 'base64'));
+    const b = await Banner.findById(req.params.bid).select('image').lean();
+    await sendPhoto(req, res, b?.image);
   } catch (e) { next(e); }
 });
 
@@ -150,24 +173,44 @@ router.get('/reviews/latest', async (req, res, next) => {
 
 router.get('/:id', async (req, res, next) => {
   try {
-    const p = await Product.findById(req.params.id);
+    const p = await Product.findById(req.params.id).select('-costPrice -__v').lean();
     if (!p) return res.status(404).json({ message: 'Fragrance not found' });
+    const list = p.images?.length ? p.images : p.image ? [p.image] : [];
+    p.images = list.map((u, n) => (/^https?:/i.test(u) ? u : PHOTO(p._id, n, p.updatedAt, 1000)));
+    p.image = '';
     res.json(await withStock(p));
   } catch (e) { next(e); }
 });
 
-// A product photo as a normal image address (for Google, link previews and product data).
+// Data URL -> picture. With ?w= it is resized and sent as WebP.
+const resized = new Map();
+async function sendPhoto(req, res, src) {
+  if (!src) return res.status(404).end();
+  if (/^https?:\/\//i.test(src)) return res.redirect(302, src);
+  const m = src.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
+  if (!m) return res.status(404).end();
+  let type = m[1];
+  let body;
+  const w = Math.min(1600, parseInt(req.query.w, 10) || 0);
+  if (w > 0) {
+    const key = req.originalUrl;
+    body = req.query.v && resized.get(key);
+    if (!body) {
+      body = await sharp(Buffer.from(m[2], 'base64')).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+      if (resized.size >= 200) resized.delete(resized.keys().next().value);
+      if (req.query.v) resized.set(key, body);
+    }
+    type = 'image/webp';
+  } else body = Buffer.from(m[2], 'base64');
+  res.set('Cache-Control', req.query.v ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
+  return res.type(type).send(body);
+}
+
 router.get('/:id/image/:n', async (req, res, next) => {
   try {
-    const p = await Product.findById(req.params.id).select('image images');
+    const p = await Product.findById(req.params.id).select('image images').lean();
     const list = p?.images?.length ? p.images : p?.image ? [p.image] : [];
-    const src = list[parseInt(req.params.n, 10) || 0];
-    if (!src) return res.status(404).end();
-    if (/^https?:\/\//i.test(src)) return res.redirect(302, src);
-    const m = src.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
-    if (!m) return res.status(404).end();
-    res.set('Cache-Control', 'public, max-age=86400');
-    res.type(m[1]).send(Buffer.from(m[2], 'base64'));
+    await sendPhoto(req, res, list[parseInt(req.params.n, 10) || 0]);
   } catch (e) { next(e); }
 });
 
@@ -209,7 +252,7 @@ async function refreshRating(productId) {
 
 router.get('/:id/reviews', async (req, res, next) => {
   try {
-    const reviews = await Review.find({ product: req.params.id }).sort({ createdAt: -1 }).limit(200);
+    const reviews = await Review.find({ product: req.params.id }).sort({ createdAt: -1 }).limit(200).lean();
     const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     let sum = 0;
     reviews.forEach((r) => { counts[r.rating] += 1; sum += r.rating; });

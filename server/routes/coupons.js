@@ -39,7 +39,7 @@ function cleanCoupon(b, { create = false } = {}) {
 }
 
 router.get('/', protect, adminOnly, async (req, res, next) => {
-  try { res.json(await Coupon.find().sort({ createdAt: -1 })); } catch (e) { next(e); }
+  try { res.json(await Coupon.find().sort({ createdAt: -1 }).lean()); } catch (e) { next(e); }
 });
 router.post('/', protect, adminOnly, async (req, res, next) => {
   try {

@@ -28,7 +28,7 @@ export default function ProductCard({ p, wide = false }) {
             style={{ background: `linear-gradient(160deg, ${p.color}55, ${p.color}18)` }}
           >
             {firstImage(p)
-              ? <img src={firstImage(p)} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+              ? <img src={firstImage(p)} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               : <Bottle color={p.color} className="h-full transition duration-500 group-hover:scale-105" />}
           </div>
         </Link>

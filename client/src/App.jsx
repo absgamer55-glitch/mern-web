@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { track } from './pixel.js';
 import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
@@ -11,7 +11,7 @@ import Product from './pages/Product.jsx';
 import Cart from './pages/Cart.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
-import Admin from './pages/Admin.jsx';
+const Admin = lazy(() => import('./pages/Admin.jsx')); // shoppers never download the admin code
 import Profile from './pages/Profile.jsx';
 import Support from './pages/Support.jsx';
 import Orders from './pages/Orders.jsx';
@@ -21,6 +21,8 @@ import ResetPassword from './pages/ResetPassword.jsx';
 import Unsubscribe from './pages/Unsubscribe.jsx';
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import ReturnPolicy from './pages/ReturnPolicy.jsx';
+import Faq from './pages/Faq.jsx';
+import { gaPage } from './ga.js';
 import { useSeo } from './seo.js';
 
 // Go back to the top when a new page opens. Typing in the search box
@@ -48,6 +50,7 @@ export default function App() {
   const bare = ['/login', '/register', '/forgot-password'].includes(pathname) || pathname.startsWith('/reset-password/');
   const firstView = useRef(true); // the pixel in index.html already counted the first page
   useEffect(() => { if (firstView.current) { firstView.current = false; return; } track('PageView'); }, [pathname]);
+  useEffect(() => { gaPage(pathname); }, [pathname]);
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
@@ -58,6 +61,8 @@ export default function App() {
           <Route path="/shop" element={<Shop />} />
           <Route path="/product/:id" element={<Product />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/page/:slug" element={<Faq />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/returns" element={<ReturnPolicy />} />
           <Route path="/login" element={<Login />} />
@@ -70,7 +75,7 @@ export default function App() {
           <Route path="/payment/result/:id" element={<Protected><PaymentResult /></Protected>} />
           <Route path="/payment/cancelled/:id" element={<Protected><PaymentResult cancelled /></Protected>} />
           <Route path="/support" element={<Protected><Support /></Protected>} />
-          <Route path="/admin" element={<Protected adminOnly><Admin /></Protected>} />
+          <Route path="/admin" element={<Protected adminOnly><Suspense fallback={<p className="p-16 text-center">Loading…</p>}><Admin /></Suspense></Protected>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

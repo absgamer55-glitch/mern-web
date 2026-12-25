@@ -88,7 +88,7 @@ export default function Product() {
           >
             {imgs.length ? (
               <>
-                <img src={imgs[active]} alt={`${p.name}, photo ${active + 1}`} className="aspect-square w-full object-cover" />
+                <img src={imgs[active]} alt={`${p.name}, photo ${active + 1}`} fetchpriority="high" decoding="async" className="aspect-square w-full object-cover" />
                 <span className="absolute bottom-3 right-3 rounded-full bg-white/80 px-3 py-1 text-xs">Tap to zoom</span>
               </>
             ) : (
@@ -100,7 +100,7 @@ export default function Product() {
               {imgs.map((src, i) => (
                 <button key={i} onClick={() => setActive(i)} aria-label={`Show photo ${i + 1}`} aria-current={i === active}
                   className={`overflow-hidden rounded-xl border-2 transition ${i === active ? 'border-ink' : 'border-transparent opacity-75 hover:opacity-100'}`}>
-                  <img src={src} alt="" className="aspect-square w-full object-cover" />
+                  <img src={src} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
                 </button>
               ))}
             </div>

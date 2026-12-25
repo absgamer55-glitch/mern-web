@@ -66,6 +66,7 @@ export default function Footer() {
               <li><Link to="/support" className="hover:text-white">Customer care</Link></li>
               <li><Link to="/orders" className="hover:text-white">Track an order</Link></li>
               <li><Link to="/cart" className="hover:text-white">Cart</Link></li>
+              <li><Link to="/faq" className="hover:text-white">Questions and answers</Link></li>
               <li><Link to="/returns" className="hover:text-white">Return policy</Link></li>
               <li><Link to="/privacy" className="hover:text-white">Privacy policy</Link></li>
             </ul>

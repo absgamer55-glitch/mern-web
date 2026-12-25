@@ -183,11 +183,11 @@ router.post('/:id/verify-payment', protect, async (req, res, next) => {
 });
 
 router.get('/mine', protect, async (req, res, next) => {
-  try { res.json(await Order.find({ user: req.user._id }).sort({ createdAt: -1 })); } catch (e) { next(e); }
+  try { res.json(await Order.find({ user: req.user._id }).sort({ createdAt: -1 }).lean()); } catch (e) { next(e); }
 });
 
 router.get('/', protect, adminOnly, async (req, res, next) => {
-  try { res.json(await Order.find().populate('user', 'name email').sort({ createdAt: -1 })); } catch (e) { next(e); }
+  try { res.json(await Order.find().populate('user', 'name email').sort({ createdAt: -1 }).lean()); } catch (e) { next(e); }
 });
 
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'returned'];

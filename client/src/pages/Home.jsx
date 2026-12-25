@@ -1,3 +1,4 @@
+import { useProducts } from '../useProducts.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, money, firstImage } from '../api.js';
@@ -119,7 +120,7 @@ function Hero({ slides, maxOff }) {
         <span aria-hidden="true" className={`pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full blur-3xl ${s.dark ? 'bg-white/10' : 'bg-white/60'}`} />
         <span aria-hidden="true" className={`pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full blur-3xl ${s.dark ? 'bg-gold/20' : 'bg-gold/25'}`} />
         {s.image && (
-          <img src={s.image} alt="" className="hidden object-cover md:absolute md:inset-y-0 md:right-0 md:block md:h-full md:w-[55%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
+          <img src={s.image} alt="" fetchpriority="high" decoding="async" className="hidden object-cover md:absolute md:inset-y-0 md:right-0 md:block md:h-full md:w-[55%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
         )}
         {maxOff > 0 && (
           <Link to="/shop" className="deal-seal absolute right-4 top-4 z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full bg-[#E11D5B] text-center leading-none text-white sm:right-8 sm:top-8 sm:h-24 sm:w-24">
@@ -210,10 +211,9 @@ export default function Home() {
   const banners = useBanners();
   const slides = [...useOfferSlides(banners), ...defaultSlides];
   const tiles = banners.filter((b) => b.placement === 'tile');
-  const [all, setAll] = useState([]);
+  const all = useProducts();
   const [reviews, setReviews] = useState([]);
   useEffect(() => {
-    api('/products').then(setAll).catch(() => {});
     api('/products/reviews/latest').then(setReviews).catch(() => {});
   }, []);
 
@@ -239,7 +239,7 @@ export default function Home() {
               return (
                 <Link key={p._id} to={`/product/${p._id}`} className="group flex flex-col overflow-hidden rounded-3xl border border-gold/15 bg-[#140E1B] transition duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_20px_50px_-20px_rgba(232,182,90,.45)]">
                   <div className="relative aspect-[4/5] overflow-hidden" style={{ background: `linear-gradient(160deg, ${p.color}66, #0B0710)` }}>
-                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="flex h-full items-center justify-center p-8"><Bottle color={p.color} className="h-full transition duration-500 group-hover:scale-105" /></div>}
+                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="flex h-full items-center justify-center p-8"><Bottle color={p.color} className="h-full transition duration-500 group-hover:scale-105" /></div>}
                     {(off > 0 || p.featured) && <span className="absolute left-3 top-3 rounded-full bg-[#E11D5B] px-3 py-1 text-[11px] font-semibold text-white">{off > 0 ? `${off}% OFF` : 'Featured'}</span>}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
@@ -269,7 +269,7 @@ export default function Home() {
               return (
                 <Link key={p._id} to={`/product/${p._id}`} className="group flex flex-col overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-b from-[#241530] to-[#0B0710] transition duration-500 hover:-translate-y-1.5 hover:border-gold hover:shadow-[0_20px_50px_-20px_rgba(232,182,90,.5)]">
                   <div className="relative aspect-[16/10] overflow-hidden" style={{ background: `linear-gradient(160deg, ${p.color}66, #0B0710)` }}>
-                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="flex h-full items-center justify-center p-6"><Bottle color={p.color} className="h-full" /></div>}
+                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="flex h-full items-center justify-center p-6"><Bottle color={p.color} className="h-full" /></div>}
                     <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-[11px] font-semibold text-night">{p.bundleItems.length} perfumes</span>
                     {off > 0 && <span className="deal-seal absolute right-3 top-3 rounded-full bg-[#E11D5B] px-3 py-1 text-[11px] font-semibold text-white">Save {off}%</span>}
                   </div>

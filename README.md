@@ -222,3 +222,8 @@ Customers use **Sign in > Forgot your password?**. The link is emailed (valid 30
 
 - `JWT_SECRET` should be a random value of 32+ characters and `ADMIN_PASSWORD` a strong password. The server prints a warning at start if they are weak.
 - `.env` must never be committed. If it ever was, change every secret in it.
+
+## FAQ and pages, Google Analytics, Merchant Center
+- **Admin > FAQ & pages**: questions show at `/faq`; pages show at `/page/your-address` and are listed under the FAQ.
+- **GA4**: add `VITE_GA4_ID=G-XXXXXXXXXX` to the site's variables and redeploy. In GA4 > Data streams > Enhanced measurement, switch OFF "Page changes based on browser history events" (the site sends page views itself).
+- **Merchant Center**: add `https://your-site/merchant.xml` as a scheduled fetch data source (country Pakistan, currency PKR), and set shipping and return policy there. The feed runs as a Cloudflare Pages Function, like the sitemap. Products without a photo are left out.

@@ -32,11 +32,11 @@ router.post('/', protect, limit.ticket, async (req, res, next) => {
 });
 
 router.get('/mine', protect, async (req, res, next) => {
-  try { res.json(await load(Ticket.find({ user: req.user._id }).sort({ updatedAt: -1 }))); } catch (e) { next(e); }
+  try { res.json(await load(Ticket.find({ user: req.user._id }).sort({ updatedAt: -1 }).lean())); } catch (e) { next(e); }
 });
 
 router.get('/', protect, adminOnly, async (req, res, next) => {
-  try { res.json(await load(Ticket.find().sort({ updatedAt: -1 }))); } catch (e) { next(e); }
+  try { res.json(await load(Ticket.find().sort({ updatedAt: -1 }).lean())); } catch (e) { next(e); }
 });
 
 router.post('/:id/reply', protect, limit.ticket, async (req, res, next) => {

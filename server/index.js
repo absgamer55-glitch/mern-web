@@ -12,7 +12,11 @@ const mongoose = require('mongoose');
 const limit = require('./rateLimit');
 const Campaign = require('./models/Campaign');
 
+const compression = require('compression');
+const { clearOnChange } = require('./cache');
+
 const app = express();
+app.use(compression()); // Brotli / Gzip, before every route
 app.disable('x-powered-by');
 // Basic security headers (this API only returns JSON, so the rules can be strict).
 app.use((req, res, next) => {
@@ -32,10 +36,11 @@ if ((process.env.JWT_SECRET || '').length < 32) console.warn('WARNING: JWT_SECRE
 if (/^(admin|password|12345)/i.test(process.env.ADMIN_PASSWORD || '') || (process.env.ADMIN_PASSWORD || '').length < 10) console.warn('WARNING: ADMIN_PASSWORD is weak. Change it, then restart the server.');
 // Behind a host or proxy (Render, Railway, Cloudflare...) set TRUST_PROXY=1 so each visitor gets their own rate limit.
 if (process.env.TRUST_PROXY) app.set('trust proxy', /^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY);
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', maxAge: 600 }));
 app.set('etag', false); // API answers are never cached, so browsers never get stale 304 replies
-app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store, no-transform'); next(); });
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use('/api', limit.api);
+app.use(['/api/products', '/api/settings', '/api/orders', '/api/admin'], clearOnChange); // not cart or sign-in
 app.use('/api/products', express.json({ limit: '10mb' })); // only the admin's product / banner photos are big
 app.use(express.json({ limit: '100kb' })); // everything else stays small
 
@@ -46,6 +51,7 @@ app.use('/api/tickets', require('./routes/tickets'));
 app.use('/api/marketing', require('./routes/marketing'));
 app.use('/api/settings', require('./routes/settings'));
 app.use('/api/coupons', require('./routes/coupons'));
+app.use('/api/content', require('./routes/content'));
 app.use('/api/admin', require('./routes/admin'));
 
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));

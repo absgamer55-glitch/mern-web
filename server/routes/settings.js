@@ -1,13 +1,14 @@
 const router = require('express').Router();
 const Setting = require('../models/Setting');
 const { protect, adminOnly } = require('../middleware/auth');
+const { cached } = require('../cache');
 const v = require('../validate');
 const limit = require('../rateLimit');
 
 const shape = (s) => ({ freeDelivery: !!s.freeDelivery, deliveryFee: s.deliveryFee, freeOver: s.freeOver || 0, whatsapp: s.whatsapp || '', fee: Setting.feeOf(s) });
 
 // Anyone: the cart needs this to show the delivery line. `fee` is what is charged now (0 when free).
-router.get('/public', async (req, res, next) => {
+router.get('/public', cached, async (req, res, next) => {
   try { res.json(shape(await Setting.store())); } catch (e) { next(e); }
 });
 

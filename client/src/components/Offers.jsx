@@ -30,7 +30,7 @@ function Tile({ b }) {
     <>
       <span aria-hidden="true" className={`pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full blur-3xl ${t.dark ? 'bg-white/15' : 'bg-white/50'}`} />
       {img && (
-        <img src={img} alt="" loading="lazy" className="absolute inset-y-0 right-0 h-full w-1/2 object-cover transition duration-500 group-hover:scale-105 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+        <img src={img} alt="" loading="lazy" decoding="async" className="absolute inset-y-0 right-0 h-full w-1/2 object-cover transition duration-500 group-hover:scale-105 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
       )}
       <div className={`relative flex h-full flex-col ${img ? 'max-w-[68%]' : ''}`}>
         <div className="flex flex-wrap items-center gap-2">

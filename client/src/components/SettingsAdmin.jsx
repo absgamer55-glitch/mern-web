@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { setSettings } from '../useDelivery.js';
 import { api, money } from '../api.js';
 
 // Admin > Settings: delivery charge. Change the amount, or switch on "Free delivery".
@@ -20,7 +21,7 @@ export default function SettingsAdmin({ onMsg }) {
     try {
       const s = await api('/settings', { method: 'PUT', body: { freeDelivery: free, deliveryFee: Number(fee), freeOver: Number(freeOver) || 0, whatsapp: wa } });
       setWa(s.whatsapp || '');
-      setCfg(s); setFee(String(s.deliveryFee));
+      setSettings(s); setCfg(s); setFee(String(s.deliveryFee));
       onMsg(s.freeDelivery ? 'Saved. Delivery is now free for customers.' : `Saved. Customers now pay ${money(s.fee)} for delivery.`);
     } catch (err) { onMsg(err.message); }
     setBusy(false);
