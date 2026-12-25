@@ -92,7 +92,7 @@ export default function Footer() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-mist/50">
               <Link to="/privacy" className="hover:text-white">Privacy policy</Link>
               <Link to="/returns" className="hover:text-white">Return policy</Link>
-              <span>© {new Date().getFullYear()} FD Scents. All rights reserved.</span>
+              <span>© {new Date().getFullYear()} </span>
             </div>
           </div>
         </div>
