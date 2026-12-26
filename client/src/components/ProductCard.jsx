@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import Badges from './Badges.jsx';
 import Bottle from './Bottle.jsx';
 import { money, firstImage } from '../api.js';
 import { useCart } from '../context/CartContext.jsx';
@@ -52,6 +53,7 @@ export default function ProductCard({ p, wide = false }) {
           <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/45 sm:text-[11px]">{p.isBundle ? 'Bundle' : p.family}</span>
           <h3 className="mt-0.5 truncate font-display text-base leading-tight sm:text-xl">{p.name}</h3>
           {p.isBundle && p.bundleItems?.length > 0 && <p className="mt-0.5 truncate text-xs text-ink/55">{p.bundleItems.map((b) => b.name).join(' + ')}</p>}
+          <Badges p={p} className="mt-1.5" />
           <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-sm">
             <b className="font-semibold">{money(p.price)}</b>
             {sale > 0 && <s className="text-xs text-ink/40">{money(p.oldPrice)}</s>}

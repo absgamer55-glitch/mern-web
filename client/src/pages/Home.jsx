@@ -2,6 +2,7 @@ import { useProducts } from '../useProducts.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, money, firstImage } from '../api.js';
+import Badges from '../components/Badges.jsx';
 import Bottle from '../components/Bottle.jsx';
 import Stars from '../components/Stars.jsx';
 import { OfferTiles, OfferTitle, SmartLink } from '../components/Offers.jsx';
@@ -172,6 +173,7 @@ export default function Home() {
                   <div className="flex flex-1 flex-col p-5">
                     <span className="text-[11px] uppercase tracking-[0.22em] text-gold">{p.family}</span>
                     <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
+                    <Badges p={p} className="mt-2" />
                     <p className="mt-auto flex items-baseline gap-2 pt-4"><b className="text-lg">{money(p.price)}</b>{off > 0 && <s className="text-sm text-ink/40">{money(p.oldPrice)}</s>}</p>
                     </div>
                 </Link>

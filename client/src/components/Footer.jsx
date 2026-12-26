@@ -56,6 +56,8 @@ export default function Footer() {
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-mist/50">
               <span>© {new Date().getFullYear()} FD Scents</span>
+              <span>Founder: Daniyal Brohi</span>
+              <span>Co-Founder: Faizan Khan</span>
             </div>
           </div>
         </div>

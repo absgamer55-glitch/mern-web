@@ -18,7 +18,7 @@ import { useSeo } from '../seo.js';
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
 const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled', 'returned'];
 const MAX_PHOTOS = 4;
-const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', oldPrice: '', size: 50, weight: 300, stock: 10, color: '#B8791F', image: '', images: [], featured: false, costPrice: '', sku: '', deliveryFee: '', isBundle: false, bundleItems: [] };
+const blank = { name: '', family: 'Woody', description: '', top: '', heart: '', base: '', price: '', oldPrice: '', size: 50, concentration: 'EDP', longevity: '', weight: 300, stock: 10, color: '#B8791F', image: '', images: [], featured: false, costPrice: '', sku: '', deliveryFee: '', isBundle: false, bundleItems: [] };
 
 // Insta World: book, refresh, print the label, or cancel, straight from the order.
 function InstaWorldActions({ order, onChange, onMsg }) {
@@ -224,6 +224,8 @@ export default function Admin() {
               <div><label className="label">Old price (Rs.) <span className="font-normal text-ink/50">optional</span></label><input type="number" min="0" step="0.01" className="field" value={form.oldPrice || ''} onChange={set('oldPrice')} placeholder="Shows a sale badge" /></div>
               <div><label className="label">Size (ml)</label><input type="number" min="1" className="field" value={form.size} onChange={set('size')} /></div>
               <div><label className="label">Cost price (Rs., only you see it)</label><input type="number" min="0" className="field" value={form.costPrice} onChange={set('costPrice')} /></div>
+              <div><label className="label">Concentration</label><select className="field" value={form.concentration} onChange={set('concentration')}><option>EDP</option><option>EDT</option><option>Extrait</option><option>EDC</option><option>Attar</option></select></div>
+              <div><label className="label">Lasting (e.g. 6-8 hours)</label><input className="field" maxLength={30} value={form.longevity} onChange={set('longevity')} /></div>
               <div><label className="label">SKU</label><input className="field" maxLength={40} value={form.sku} onChange={set('sku')} /></div>
               <div><label className="label">Delivery fee (Rs.)</label><input type="number" min="0" className="field" placeholder="Store default" value={form.deliveryFee} onChange={set('deliveryFee')} /><p className="mt-1 text-xs text-ink/60">Empty = store default. 0 = free delivery for this fragrance.</p></div>
               <div><label className="label">Weight (grams, packed)</label><input type="number" min="1" className="field" value={form.weight} onChange={set('weight')} required /></div>
