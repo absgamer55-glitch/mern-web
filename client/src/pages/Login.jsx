@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 export default function Login() {
@@ -25,8 +24,7 @@ export default function Login() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-md flex-col justify-center px-5 py-10">
-      <Eyebrow className="mb-4">Welcome back</Eyebrow>
-      <h1 className="font-display text-5xl">Sign <em>in</em></h1>
+      <h1 className="font-display text-5xl">Sign in</h1>
       <form onSubmit={submit} className="mt-8 space-y-4">
         <div><label className="label" htmlFor="email">Email</label><input id="email" type="email" className="field" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
         <div><label className="label" htmlFor="password">Password</label><input id="password" type="password" className="field" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>

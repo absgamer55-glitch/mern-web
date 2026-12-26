@@ -7,7 +7,6 @@ import { payText } from '../payments.js';
 import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import Bottle from '../components/Bottle.jsx';
-import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 export default function Cart() {
@@ -105,8 +104,7 @@ export default function Cart() {
   if (!user) {
     return (
       <div className="mx-auto max-w-xl px-5 py-20 text-center">
-        <Eyebrow className="mb-4 justify-center">Your bag</Eyebrow>
-        <h1 className="font-display text-4xl sm:text-5xl">Sign in to see your <em>cart</em></h1>
+        <h1 className="font-display text-4xl sm:text-5xl">Sign in to see your cart</h1>
         <p className="mt-4 text-ink/70">Your cart is saved to your account, so it follows you on any phone or computer.</p>
         <div className="mt-8 flex justify-center gap-3">
           <Link to="/login" state={{ from: '/cart' }} className="btn-dark">Sign in</Link>
@@ -118,8 +116,7 @@ export default function Cart() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <Eyebrow className="mb-4">Your bag</Eyebrow>
-      <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Your <em>cart</em></h1>
+      <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Your cart</h1>
       {placed && <p className="mt-6 rounded-xl bg-ink px-5 py-4 text-mist" role="status">{placed} You can follow it under <Link to="/orders" className="underline">Orders</Link>.</p>}
 
       {loading && !items.length ? (

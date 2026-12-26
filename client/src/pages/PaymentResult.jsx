@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { trackPurchase } from '../pixel.js';
-import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 // Where the customer lands after the secure card page. The server asks the payment
@@ -40,16 +39,15 @@ export default function PaymentResult({ cancelled = false }) {
   };
 
   const content = {
-    checking: { title: <>Confirming your <em>payment</em></>, text: 'Please wait a moment while we check with the bank. Do not close this page.' },
-    paid: { title: <>Payment <em>received</em></>, text: 'Thank you! Your order is paid and we are getting it ready.' },
-    pending: { title: <>Still <em>processing</em></>, text: 'We have not seen the payment yet. It can take a few minutes. Check your order status in a little while.' },
-    cancelled: { title: <>Payment <em>cancelled</em></>, text: 'No money was taken. Your order is saved, and you can pay for it whenever you are ready.' },
-    error: { title: <>Something <em>went wrong</em></>, text: error || 'We could not check your payment.' },
+    checking: { title: <>Confirming your payment</>, text: 'Please wait a moment while we check with the bank. Do not close this page.' },
+    paid: { title: <>Payment received</>, text: 'Thank you! Your order is paid and we are getting it ready.' },
+    pending: { title: <>Still processing</>, text: 'We have not seen the payment yet. It can take a few minutes. Check your order status in a little while.' },
+    cancelled: { title: <>Payment cancelled</>, text: 'No money was taken. Your order is saved, and you can pay for it whenever you are ready.' },
+    error: { title: <>Something went wrong</>, text: error || 'We could not check your payment.' },
   }[phase];
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col justify-center px-5 py-12 text-center">
-      <Eyebrow className="mb-4 justify-center">Card payment</Eyebrow>
       <h1 className="font-display text-4xl sm:text-5xl" aria-live="polite">{content.title}</h1>
       <p className="mt-5 text-ink/70">{content.text}</p>
       {phase === 'checking' && <p className="mt-6 text-sm text-ink/50" role="status">Checking…</p>}

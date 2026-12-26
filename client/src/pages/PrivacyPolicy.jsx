@@ -10,7 +10,7 @@ export default function PrivacyPolicy() {
   return (
     <PolicyPage
       eyebrow="Policies"
-      title={<>Privacy <em>policy</em></>}
+      title={<>Privacy policy</>}
       updated="December 2026"
       intro={<p>We only collect what we need to take your order, deliver it and look after you. We do not sell your personal information.</p>}
     >

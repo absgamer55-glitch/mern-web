@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Stars from './Stars.jsx';
-import Eyebrow from './Eyebrow.jsx';
 
 function StarPicker({ value, onChange }) {
   const [hover, setHover] = useState(0);
@@ -68,8 +67,7 @@ export default function Reviews({ productId, onSummary }) {
 
   return (
     <section id="reviews" className="mx-auto max-w-6xl scroll-mt-28 px-5 pt-16">
-      <Eyebrow className="mb-6">Reviews</Eyebrow>
-      <h2 className="font-display text-3xl md:text-4xl">What customers <em>say</em></h2>
+      <h2 className="font-display text-3xl md:text-4xl">What customers say</h2>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[18rem_1fr] lg:gap-14">
         <aside className="self-start rounded-3xl bg-surface shadow-sm p-6">

@@ -3,7 +3,6 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { api, money, allImages } from '../api.js';
 import { useCart } from '../context/CartContext.jsx';
 import Bottle from '../components/Bottle.jsx';
-import Eyebrow from '../components/Eyebrow.jsx';
 import Stars from '../components/Stars.jsx';
 import { track } from '../pixel.js';
 import { useDelivery } from '../useDelivery.js';
@@ -139,7 +138,7 @@ export default function Product() {
             }}>
               {soldOut ? 'Sold out' : 'Add to cart'}
             </button>
-            <button disabled={soldOut} className="btn cta-shine w-full bg-gradient-to-r from-[#F6D58E] to-[#D99A32] text-night disabled:opacity-50" onClick={async () => {
+            <button disabled={soldOut} className="btn w-full bg-gold text-night disabled:opacity-50" onClick={async () => {
               setCartMsg('');
               const r = await add(p, qty);
               if (r === true) nav('/cart');
@@ -152,16 +151,9 @@ export default function Product() {
           {cartMsg && cartMsg !== 'added' && <p className="mt-3 text-sm text-red-400" role="alert">{cartMsg}</p>}
           {!soldOut && p.stock < 6 && <p className="mt-3 text-sm font-medium text-[#FF8FB3]">Only {p.stock} left.</p>}
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            {[['Pay on delivery', 'Cash, Easypaisa or JazzCash', '#34D399'],
-              ['Carefully packed', 'Wrapped well before it ships', '#FF8FB3'],
-              ['Delivery', !delivery.loaded ? '…' : shipFee ? `${money(shipFee)} per order${delivery.freeOver > 0 ? `, free above ${money(delivery.freeOver)}` : ''}` : 'Free', '#7DD3FC']].map(([t, d, c]) => (
-              <div key={t} className="rounded-2xl border px-4 py-3" style={{ borderColor: `${c}66`, background: `${c}14` }}>
-                <b className="block text-sm" style={{ color: c }}>{t}</b>
-                <span className="text-xs text-ink/80">{d}</span>
-              </div>
-            ))}
-          </div>
+          <p className="mt-6 text-sm text-ink/70">
+            Pay on delivery by cash, Easypaisa or JazzCash.{delivery.loaded && (shipFee ? ` Delivery ${money(shipFee)}${delivery.freeOver > 0 ? `, free above ${money(delivery.freeOver)}` : ''}.` : ' Free delivery.')}
+          </p>
 
           {p.isBundle && p.bundleItems?.length > 0 && (
             <div className="mt-6 rounded-2xl border border-gold/40 bg-gold/5 px-4 py-3 text-sm">
@@ -174,10 +166,9 @@ export default function Product() {
 
       {(p.description || notes.length > 0) && (
         <section className="mx-auto max-w-6xl px-5 pb-4 pt-6 md:pt-10">
-          <Eyebrow className="mb-8">The details</Eyebrow>
           {p.description && (
             <div className="max-w-3xl">
-              <h2 className="font-display text-2xl">About this <em>fragrance</em></h2>
+              <h2 className="font-display text-2xl">About this fragrance</h2>
               <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-ink/85">{p.description}</p>
             </div>
           )}
@@ -203,7 +194,7 @@ export default function Product() {
       {!soldOut && (
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-gold/30 bg-[#0F0A14]/95 px-4 py-3 backdrop-blur md:hidden">
           <div className="min-w-0 flex-1"><p className="truncate text-sm">{p.name}</p><b className="text-gold">{money(p.price)}</b></div>
-          <button className="btn cta-shine bg-gradient-to-r from-[#F6D58E] to-[#D99A32] !py-2.5 text-night" onClick={async () => { const r = await add(p, qty); if (r === true) nav('/cart'); else if (typeof r === 'string') setCartMsg(r); }}>Buy now</button>
+          <button className="btn bg-gold !py-2.5 text-night" onClick={async () => { const r = await add(p, qty); if (r === true) nav('/cart'); else if (typeof r === 'string') setCartMsg(r); }}>Buy now</button>
         </div>
       )}
 

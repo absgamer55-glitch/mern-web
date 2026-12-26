@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 export default function Register() {
@@ -23,8 +22,7 @@ export default function Register() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-md flex-col justify-center px-5 py-10">
-      <Eyebrow className="mb-4">Join FD Scents</Eyebrow>
-      <h1 className="font-display text-5xl">Create <em>account</em></h1>
+      <h1 className="font-display text-5xl">Create account</h1>
       <form onSubmit={submit} className="mt-8 space-y-4">
         <div><label className="label" htmlFor="name">Full name</label><input id="name" className="field" maxLength={80} minLength={2} autoComplete="name" value={form.name} onChange={set('name')} required /></div>
         <div><label className="label" htmlFor="email">Email</label><input id="email" type="email" className="field" maxLength={254} autoComplete="email" value={form.email} onChange={set('email')} required /></div>

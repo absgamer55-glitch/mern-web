@@ -168,7 +168,7 @@ export default function Navbar() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
                 </button>
                 {drop && (
-                  <div className="absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-gold/25 bg-[#1B1222] py-2 text-sm shadow-lift" role="menu">
+                  <div className="drop-down absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-gold/25 bg-[#1B1222] py-2 text-sm shadow-lift" role="menu">
                     <Link to="/profile" className="block px-4 py-2 hover:bg-white/10">My profile</Link>
                     <Link to="/orders" className="block px-4 py-2 hover:bg-white/10">My orders</Link>
                     <Link to="/support" className="block px-4 py-2 hover:bg-white/10">Customer care</Link>
@@ -187,7 +187,7 @@ export default function Navbar() {
         </div>
 
         {search && (
-          <div className="border-t border-ink/10">
+          <div className="drop-down border-t border-ink/10">
             <div className="mx-auto max-w-6xl px-5 py-3">
               <form onSubmit={doSearch} role="search" className="flex gap-3">
                 <input
@@ -200,7 +200,7 @@ export default function Navbar() {
               </form>
 
               {q.trim() && (
-                <div id="search-results" role="listbox" className="mt-3 max-h-[60vh] overflow-y-auto rounded-2xl border border-ink/10 bg-[#1B1222] shadow-lg">
+                <div id="search-results" role="listbox" className="drop-down mt-3 max-h-[60vh] overflow-y-auto rounded-2xl border border-ink/10 bg-[#1B1222] shadow-lg">
                   {found?.closest && top.length > 0 && <p className="bg-glass/60 px-4 py-2 text-xs">No exact match for “{q.trim()}”. Closest fragrances:</p>}
                   {found && !found.closest && found.fuzzy && <p className="bg-glass/60 px-4 py-2 text-xs">Showing closest matches for “{q.trim()}”.</p>}
                   {top.map((p, idx) => (

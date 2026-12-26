@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import { loadProducts } from '../useProducts.js';
 import { searchProducts } from '../search.js';
 import ProductCard from '../components/ProductCard.jsx';
-import Eyebrow from '../components/Eyebrow.jsx';
 import { useFavs } from '../context/FavContext.jsx';
 import { useSeo, SITE } from '../seo.js';
 
@@ -58,8 +57,7 @@ export default function Shop() {
   return (
     <div className="mx-auto max-w-7xl px-3 py-10 sm:px-5 sm:py-14">
       <div className="rounded-[2rem] bg-gradient-to-br from-[#FBEFE4] via-[#F5DFCB] to-[#EBD0B1] px-6 py-8 shadow-soft sm:rounded-[2.5rem] sm:px-10 sm:py-12">
-        <Eyebrow className="mb-3">The collection</Eyebrow>
-        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">{family ? <>{family} <em>fragrances</em></> : <>All <em>fragrances</em></>}</h1>
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">{family ? <>{family} fragrances</> : <>All fragrances</>}</h1>
       </div>
       <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">

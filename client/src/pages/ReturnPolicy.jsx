@@ -10,7 +10,7 @@ export default function ReturnPolicy() {
   return (
     <PolicyPage
       eyebrow="Policies"
-      title={<>Return, refund &amp; <em>exchange</em></>}
+      title={<>Return, refund &amp; exchange</>}
       updated="December 2026"
       intro={(
         <>

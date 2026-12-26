@@ -13,7 +13,6 @@ import DashboardAdmin from '../components/DashboardAdmin.jsx';
 import { printOrder, exportOrdersCsv } from '../orderPrint.js';
 import OrderFilters from '../components/OrderFilters.jsx';
 import { emptyFilter, filterByStatus, filterByTime, isFiltered } from '../orderFilters.js';
-import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 const FAMILIES = ['Woody', 'Floral', 'Citrus', 'Amber', 'Fresh'];
@@ -199,8 +198,7 @@ export default function Admin() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <Eyebrow className="mb-4">Dashboard</Eyebrow>
-      <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Admin <em>panel</em></h1>
+      <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Admin panel</h1>
       <div className="mt-6 flex flex-wrap gap-2">
         {tabBtn('dashboard', 'Dashboard')}
         {tabBtn('products', `Products (${products.length})`)}

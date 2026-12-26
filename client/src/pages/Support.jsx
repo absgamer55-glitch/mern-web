@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, money } from '../api.js';
 import TicketThread, { shortId } from '../components/TicketThread.jsx';
-import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 const CATEGORIES = ['Delivery', 'Damaged item', 'Wrong item', 'Refund', 'Other'];
@@ -47,8 +46,7 @@ export default function Support() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <Eyebrow className="mb-4">We are here</Eyebrow>
-      <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Customer <em>care</em></h1>
+      <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Customer care</h1>
       <p className="mt-3 max-w-xl text-ink/70">Tell us what went wrong and pick the order it is about. We reply inside the ticket.</p>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[22rem_1fr]">

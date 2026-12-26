@@ -4,7 +4,6 @@ import { api, money } from '../api.js';
 import { shortId } from '../components/TicketThread.jsx';
 import { payText } from '../payments.js';
 import { COURIERS } from '../couriers.js';
-import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 const STEPS = ['pending', 'confirmed', 'shipped', 'delivered'];
@@ -178,8 +177,7 @@ export default function Orders() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <Eyebrow className="mb-4">Tracking</Eyebrow>
-      <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Your <em>orders</em></h1>
+      <h1 className="font-display text-4xl sm:text-5xl md:text-6xl">Your orders</h1>
       {state === 'loading' && <p className="mt-8 text-ink/60">Loading…</p>}
       {state === 'error' && <p className="mt-8">Couldn't load your orders. Try again in a moment.</p>}
       {state === 'ok' && !orders.length && (

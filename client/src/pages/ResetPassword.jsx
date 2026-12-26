@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
-import Eyebrow from '../components/Eyebrow.jsx';
 import { useSeo } from '../seo.js';
 
 export default function ResetPassword() {
@@ -21,8 +20,7 @@ export default function ResetPassword() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-md flex-col justify-center px-5 py-10">
-      <Eyebrow className="mb-4">Account help</Eyebrow>
-      <h1 className="font-display text-5xl">New <em>password</em></h1>
+      <h1 className="font-display text-5xl">New password</h1>
       {done ? (
         <div className="mt-8">
           <p className="rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3" role="status">Your password has been changed.</p>

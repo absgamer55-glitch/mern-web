@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, money, firstImage } from '../api.js';
 import Bottle from '../components/Bottle.jsx';
-import Eyebrow from '../components/Eyebrow.jsx';
 import Stars from '../components/Stars.jsx';
 import { OfferTiles, OfferTitle, SmartLink } from '../components/Offers.jsx';
 import { useBanners, bannerImage, TONES } from '../banners.js';
@@ -17,7 +16,7 @@ const defaultSlides = [
     tone: 'cream', dark: true, color: '#D9A03B',
     bg: 'bg-gradient-to-br from-[#0F0A14] via-[#2A0F2C] to-[#5C1238]',
     eyebrow: 'Luxury fragrances',
-    title: <>Wear something <em>unforgettable.</em></>,
+    title: <>Wear something unforgettable.</>,
     text: 'Woody, floral, citrus, amber and fresh perfumes, delivered to your door. Pay when it arrives.',
     primary: { to: '/shop', label: 'Shop fragrances', icon: 'arrow' },
     secondary: { to: '/shop?family=Woody', label: 'Explore woody' },
@@ -26,7 +25,7 @@ const defaultSlides = [
     tone: 'plum', dark: true, color: '#C98F86',
     bg: 'bg-gradient-to-br from-[#0F0A14] via-[#2C1048] to-[#52206E]',
     eyebrow: 'Personal guidance',
-    title: <>Not sure which scent is <em>yours?</em></>,
+    title: <>Not sure which scent is yours?</>,
     text: "Tell us what you usually wear and we'll point you to a bottle.",
     primary: { to: '/support', label: 'Ask customer care', icon: 'chat' },
     secondary: { to: '/shop', label: 'Shop all' },
@@ -36,35 +35,10 @@ const defaultSlides = [
 
 const Arrow = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 const Chat = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16v11H9l-5 4z" /></svg>;
-const Chevron = ({ dir }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d={dir === 'l' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} /></svg>;
 
-// Drawn scene: bottle on a rock, with soft smoke. Swap for a photo via `image`.
-function Scene({ tone, color }) {
-  const smoke = tone === 'plum' ? '#F0C4F4' : '#E0B35A';
-  return (
-    <div className="relative mx-auto aspect-square w-full max-w-[15rem] sm:max-w-[20rem] md:max-w-[24rem]">
-      <svg viewBox="0 0 600 600" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <defs>
-          <filter id={`blur-${tone}`}><feGaussianBlur stdDeviation="9" /></filter>
-          <linearGradient id={`rock-${tone}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#54443B" /><stop offset="1" stopColor="#14100F" /></linearGradient>
-        </defs>
-        <g filter={`url(#blur-${tone})`} fill="none" stroke={smoke} strokeLinecap="round" opacity=".35">
-          <path d="M60 520 C 160 380, 40 300, 200 220 S 420 180, 560 60" strokeWidth="46" />
-          <path d="M120 560 C 300 470, 260 330, 420 300 S 560 220, 590 140" strokeWidth="30" />
-        </g>
-        {tone === 'plum' && (
-          <g transform="translate(150 470)">
-            {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-34" rx="16" ry="38" fill="#C46FC0" transform={`rotate(${a})`} />)}
-            <circle r="8" fill="#F3D27A" />
-          </g>
-        )}
-        <path d="M70 600 L100 505 Q135 450 230 455 Q300 432 380 452 Q475 440 510 515 L535 600 Z" fill={`url(#rock-${tone})`} />
-      </svg>
-      <div className="floaty absolute bottom-[20%] left-1/2 h-[62%] -translate-x-1/2">
-        <Bottle color={color} rise className="h-full w-auto drop-shadow-2xl" />
-      </div>
-    </div>
-  );
+// Drawn bottle. Add `image` to a slide to use a photo instead.
+function Scene({ color }) {
+  return <div className="mx-auto flex h-64 justify-center md:h-96"><Bottle color={color} rise className="h-full w-auto drop-shadow-2xl" /></div>;
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -93,7 +67,7 @@ function Countdown({ endsAt }) {
   );
 }
 
-function Hero({ slides, maxOff }) {
+function Hero({ slides }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const idx = i % slides.length;
@@ -104,34 +78,23 @@ function Hero({ slides, maxOff }) {
     const t = setInterval(() => setI((c) => (c + 1) % slides.length), 7000);
     return () => clearInterval(t);
   }, [paused, slides.length]);
-  const go = (d) => setI((c) => (c + d + slides.length) % slides.length);
 
-  const primary = 'btn cta-shine bg-gradient-to-r from-[#F6D58E] to-[#D99A32] text-night hover:scale-105';
+  const primary = 'btn bg-gold text-night';
   const secondary = s.dark ? 'btn border border-white/50 text-white hover:bg-white/10' : 'btn-line';
 
   return (
     <section
-      className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-5"
+      className="w-full"
       aria-roledescription="carousel" aria-label="Featured"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
     >
-      <div className={`banner relative overflow-hidden rounded-[2rem] border border-gold/25 shadow-lift transition-colors sm:rounded-[2.75rem] ${s.bg}`}>
-        <span aria-hidden="true" className={`pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full blur-3xl ${s.dark ? 'bg-white/10' : 'bg-white/60'}`} />
-        <span aria-hidden="true" className={`pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full blur-3xl ${s.dark ? 'bg-gold/20' : 'bg-gold/25'}`} />
+      <div className={`banner relative overflow-hidden border-b border-gold/25 transition-colors ${s.bg}`}>
         {s.image && (
           <img src={s.image} alt="" fetchpriority="high" decoding="async" className="hidden object-cover md:absolute md:inset-y-0 md:right-0 md:block md:h-full md:w-[55%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
         )}
-        {maxOff > 0 && (
-          <Link to="/shop" className="deal-seal absolute right-4 top-4 z-10 flex h-20 w-20 flex-col items-center justify-center rounded-full bg-[#E11D5B] text-center leading-none text-white sm:right-8 sm:top-8 sm:h-24 sm:w-24">
-            <span className="text-xs">Up to</span>
-            <b className="text-2xl sm:text-3xl">{maxOff}%</b>
-            <span className="text-xs">off</span>
-          </Link>
-        )}
         <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-6 pb-8 pt-8 md:min-h-[26rem] md:grid-cols-2 md:px-10 md:py-10">
           <div key={`t${i}`} className={`fade-in ${s.dark ? 'text-white' : 'text-ink'}`}>
-            <Eyebrow className="max-w-sm">{s.eyebrow}</Eyebrow>
             <h1 className={`mt-5 font-display text-[2.3rem] leading-[1.05] sm:text-5xl md:text-6xl ${s.emColor || ''}`}>{s.title}</h1>
             {s.text && <p className={`mt-5 max-w-md text-base sm:text-lg ${s.dark ? 'text-white/85' : 'text-ink/70'}`}>{s.text}</p>}
             {s.endsAt && <Countdown endsAt={s.endsAt} />}
@@ -139,52 +102,18 @@ function Hero({ slides, maxOff }) {
               <SmartLink to={s.primary.to} className={primary}>
                 {s.primary.icon === 'chat' && <Chat />}{s.primary.label}{s.primary.icon === 'arrow' && <Arrow />}
               </SmartLink>
-              {s.secondary && <SmartLink to={s.secondary.to} className={secondary}>{s.secondary.label}<Chevron dir="r" /></SmartLink>}
+              {s.secondary && <SmartLink to={s.secondary.to} className={secondary}>{s.secondary.label}</SmartLink>}
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-5">
-              <span className="font-display text-xl">{pad(idx + 1)} <span className="opacity-50">— {pad(slides.length)}</span></span>
-              <span className={`relative block h-0.5 w-14 overflow-hidden rounded-full sm:w-28 ${s.dark ? 'bg-white/25' : 'bg-ink/15'}`}>
-                <span className={`absolute inset-y-0 left-0 rounded-full transition-all duration-500 ${s.dark ? 'bg-white' : 'bg-ink'}`} style={{ width: `${((idx + 1) / slides.length) * 100}%` }} />
-              </span>
-              {[['l', -1, 'Previous slide'], ['r', 1, 'Next slide']].map(([d, n, label]) => (
-                <button key={d} onClick={() => go(n)} aria-label={label}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur transition ${s.dark ? 'border-white/40 hover:bg-white/15' : 'border-ink/20 bg-white/50 hover:bg-white'}`}>
-                  <Chevron dir={d} />
+            <div className="mt-6 flex gap-1">
+              {slides.map((_, n) => (
+                <button key={n} onClick={() => setI(n)} aria-label={`Show slide ${n + 1}`} aria-current={n === idx} className="p-2">
+                  <span className={`block h-2 rounded-full ${n === idx ? 'w-6 bg-current' : 'w-2 bg-current opacity-40'}`} />
                 </button>
               ))}
             </div>
           </div>
-          {!s.image && <div key={`s${i}`} className="fade-in"><Scene tone={s.tone} color={s.color} /></div>}
+          {!s.image && <div key={`s${i}`} className="fade-in"><Scene color={s.color} /></div>}
         </div>
-      </div>
-    </section>
-  );
-}
-
-const perks = [
-  { title: 'Pay on delivery', accent: '#34D399', text: 'Pay when it reaches your door.', icon: <><path d="M2 6h11v9H2z" /><path d="M13 9h4l3 3v3h-7z" /><circle cx="6" cy="17" r="1.8" /><circle cx="16.5" cy="17" r="1.8" /></> },
-  { title: 'Carefully packed', accent: '#FF8FB3', text: 'Safe, secure wrapping.', icon: <><path d="M12 3l8 4v10l-8 4-8-4V7z" /><path d="M4 7l8 4 8-4M12 11v10" /></> },
-  { title: 'Track every order', accent: '#7DD3FC', text: 'From confirmed to delivered.', icon: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></> },
-  { title: 'Real support', accent: '#C4A3FF', text: 'Replies inside your ticket.', icon: <><path d="M4 14v-2a8 8 0 0116 0v2" /><rect x="3" y="14" width="4" height="6" rx="1.5" /><rect x="17" y="14" width="4" height="6" rx="1.5" /></> },
-];
-
-function TrustBar() {
-  const d = useDelivery();
-  const list = perks.map((p, i) => (i === 0 && d.loaded ? { ...p, text: d.fee ? `Delivery ${money(d.fee)} per order${d.freeOver > 0 ? `, free above ${money(d.freeOver)}` : ''}.` : 'Free delivery on every order.' } : p));
-  return (
-    <section className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 sm:pt-4" aria-label="Why shop with FD Scents">
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-        {list.map((p) => (
-          <div key={p.title} className="flex items-center gap-3 rounded-2xl border bg-white/5 px-3 py-3 sm:px-4" style={{ borderColor: `${p.accent}55` }}>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ color: p.accent, background: `${p.accent}26` }}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.icon}</svg>
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold">{p.title}</span>
-              <span className="block truncate text-xs text-ink/75">{p.text}</span>
-            </span>
-          </div>
-        ))}
       </div>
     </section>
   );
@@ -217,7 +146,6 @@ export default function Home() {
     api('/products/reviews/latest').then(setReviews).catch(() => {});
   }, []);
 
-  const maxOff = Math.max(0, ...all.filter((p) => p.oldPrice > p.price && p.stock > 0).map((p) => Math.round((1 - p.price / p.oldPrice) * 100)));
 
   const lineup = all.filter((p) => !p.isBundle).sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 8);
   const bundles = all.filter((p) => p.isBundle && p.stock > 0).slice(0, 3);
@@ -226,59 +154,53 @@ export default function Home() {
 
   return (
     <div className="nav-dark bg-[#0B0710] pb-6 text-ink">
-      <Hero slides={slides} maxOff={maxOff} />
-      <TrustBar />
+      <Hero slides={slides} />
       <OfferTiles banners={tiles} />
 
       {lineup.length > 0 && (
         <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
-          <Heading eyebrow="The Collection" sub="A fragrance for every hour of the day, and every version of you.">Signature <em>scents</em></Heading>
+          <Heading sub="A fragrance for every hour of the day, and every version of you.">Signature scents</Heading>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {lineup.map((p) => {
               const off = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
               return (
-                <Link key={p._id} to={`/product/${p._id}`} className="group flex flex-col overflow-hidden rounded-3xl border border-gold/15 bg-[#140E1B] transition duration-500 hover:-translate-y-1.5 hover:border-gold/60 hover:shadow-[0_20px_50px_-20px_rgba(232,182,90,.45)]">
+                <Link key={p._id} to={`/product/${p._id}`} className="group flex flex-col overflow-hidden rounded-3xl border border-gold/15 bg-[#140E1B] transition duration-500 hover:border-gold/60 hover:shadow-[0_20px_50px_-20px_rgba(232,182,90,.45)]">
                   <div className="relative aspect-[4/5] overflow-hidden" style={{ background: `linear-gradient(160deg, ${p.color}66, #0B0710)` }}>
-                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="flex h-full items-center justify-center p-8"><Bottle color={p.color} className="h-full transition duration-500 group-hover:scale-105" /></div>}
+                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700" /> : <div className="flex h-full items-center justify-center p-8"><Bottle color={p.color} className="h-full transition duration-500" /></div>}
                     {(off > 0 || p.featured) && <span className="absolute left-3 top-3 rounded-full bg-[#E11D5B] px-3 py-1 text-[11px] font-semibold text-white">{off > 0 ? `${off}% OFF` : 'Featured'}</span>}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <span className="text-[11px] uppercase tracking-[0.22em] text-gold">{p.family}</span>
                     <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
-                    <dl className="mt-3 space-y-1 text-xs text-ink/75">
-                      {[['Top', p.top], ['Heart', p.heart], ['Base', p.base]].filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex gap-2"><dt className="w-10 shrink-0 font-semibold text-ink/80">{k}</dt><dd className="line-clamp-1">{v}</dd></div>)}
-                    </dl>
                     <p className="mt-auto flex items-baseline gap-2 pt-4"><b className="text-lg">{money(p.price)}</b>{off > 0 && <s className="text-sm text-ink/40">{money(p.oldPrice)}</s>}</p>
-                    <span className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-gold transition-all group-hover:gap-3">Discover <Arrow /></span>
-                  </div>
+                    </div>
                 </Link>
               );
             })}
           </div>
-          <p className="mt-8 text-center"><Link to="/shop" className="btn cta-shine bg-gradient-to-r from-[#F6D58E] to-[#D99A32] text-night">Shop all fragrances <Arrow /></Link></p>
+          <p className="mt-8 text-center"><Link to="/shop" className="btn bg-gold text-night">Shop all fragrances <Arrow /></Link></p>
         </section>
       )}
 
 
       {bundles.length > 0 && (
         <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
-          <Heading eyebrow="Bundle packs" sub="Buy more perfumes together and pay less than the single prices.">Better <em>together</em></Heading>
+          <Heading sub="Buy more perfumes together and pay less than the single prices.">Better together</Heading>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {bundles.map((p) => {
               const off = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
               return (
-                <Link key={p._id} to={`/product/${p._id}`} className="group flex flex-col overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-b from-[#241530] to-[#0B0710] transition duration-500 hover:-translate-y-1.5 hover:border-gold hover:shadow-[0_20px_50px_-20px_rgba(232,182,90,.5)]">
+                <Link key={p._id} to={`/product/${p._id}`} className="group flex flex-col overflow-hidden rounded-3xl border border-gold/30 bg-gradient-to-b from-[#241530] to-[#0B0710] transition duration-500 hover:border-gold hover:shadow-[0_20px_50px_-20px_rgba(232,182,90,.5)]">
                   <div className="relative aspect-[16/10] overflow-hidden" style={{ background: `linear-gradient(160deg, ${p.color}66, #0B0710)` }}>
-                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="flex h-full items-center justify-center p-6"><Bottle color={p.color} className="h-full" /></div>}
+                    {firstImage(p) ? <img src={firstImage(p)} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700" /> : <div className="flex h-full items-center justify-center p-6"><Bottle color={p.color} className="h-full" /></div>}
                     <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-[11px] font-semibold text-night">{p.bundleItems.length} perfumes</span>
-                    {off > 0 && <span className="deal-seal absolute right-3 top-3 rounded-full bg-[#E11D5B] px-3 py-1 text-[11px] font-semibold text-white">Save {off}%</span>}
+                    {off > 0 && <span className="absolute right-3 top-3 rounded-full bg-[#E11D5B] px-3 py-1 text-[11px] font-semibold text-white">Save {off}%</span>}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <h3 className="font-display text-2xl">{p.name}</h3>
                     <ul className="mt-3 space-y-1 text-sm text-ink/80">{p.bundleItems.map((b) => <li key={b.product} className="flex gap-2"><span className="text-gold">◆</span>{b.name}</li>)}</ul>
                     <p className="mt-auto flex items-baseline gap-2 pt-4"><b className="text-xl">{money(p.price)}</b>{off > 0 && <s className="text-sm text-ink/50">{money(p.oldPrice)}</s>}</p>
-                    <span className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-gold transition-all group-hover:gap-3">Get the pack <Arrow /></span>
-                  </div>
+                    </div>
                 </Link>
               );
             })}
@@ -288,10 +210,10 @@ export default function Home() {
 
       {reviews.length > 0 && (
         <section className="mx-auto max-w-7xl px-3 pt-16 sm:px-5 sm:pt-24">
-          <Heading eyebrow="From our community" sub={avg > 0 ? `Rated ${avg} out of 5 from ${votes} customer reviews.` : undefined}>Our customers <em>love us</em></Heading>
+          <Heading sub={avg > 0 ? `Rated ${avg} out of 5 from ${votes} customer reviews.` : undefined}>Our customers love us</Heading>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {reviews.slice(0, 6).map((r) => (
-              <Link key={r._id} to={`/product/${r.product._id}`} className="flex flex-col rounded-3xl border border-gold/15 bg-[#140E1B] p-6 transition duration-300 hover:-translate-y-1 hover:border-gold/50">
+              <Link key={r._id} to={`/product/${r.product._id}`} className="flex flex-col rounded-3xl border border-gold/15 bg-[#140E1B] p-6 transition duration-300 hover:border-gold/50">
                 <Stars value={r.rating} size={18} />
                 <p className="mt-4 line-clamp-5 flex-1 text-[15px] leading-relaxed text-ink/80">“{r.comment}”</p>
                 <p className="mt-5 text-sm"><b className="font-semibold">{r.name}</b>{r.verified && <span className="ml-2 rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold">Verified buyer</span>}</p>
@@ -305,10 +227,9 @@ export default function Home() {
   );
 }
 
-function Heading({ eyebrow, sub, children }) {
+function Heading({ sub, children }) {
   return (
     <div className="text-center">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-gold">◆ {eyebrow}</p>
       <h2 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl [&_em]:text-gold">{children}</h2>
       {sub && <p className="mx-auto mt-3 max-w-xl text-sm text-ink/60 sm:text-base">{sub}</p>}
     </div>
