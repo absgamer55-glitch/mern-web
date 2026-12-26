@@ -91,7 +91,7 @@ export default function Navbar() {
     if (!mobile) return;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e) => { if (e.key === 'Escape') setMobile(false); };
-    const onResize = () => { if (window.innerWidth >= 768) setMobile(false); };
+    const onResize = () => { if (window.innerWidth >= 1280) setMobile(false); };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
     return () => {
@@ -137,8 +137,8 @@ export default function Navbar() {
       </div>
       <div className="border-b border-gold/30 bg-[#0F0A14]/95 shadow-[0_12px_30px_-18px_rgba(0,0,0,.8)] backdrop-blur-xl">
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 py-3 sm:px-5 sm:py-4">
-          <nav className="hidden items-center gap-1 md:flex">{links}</nav>
-          <button className="justify-self-start p-1 md:hidden" onClick={() => setMobile(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={mobile}>
+          <nav className="hidden items-center gap-1 whitespace-nowrap xl:flex">{links}</nav>
+          <button className="justify-self-start p-1 xl:hidden" onClick={() => setMobile(true)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={mobile}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
               <path d="M4 7h16M4 12h16M4 17h10" />
             </svg>
@@ -161,7 +161,7 @@ export default function Navbar() {
             </button>
 
             {user ? (
-              <div className="relative hidden md:block" ref={dropRef}>
+              <div className="relative hidden xl:block" ref={dropRef}>
                 <button onClick={() => setDrop((d) => !d)} className="flex items-center gap-2" aria-haspopup="menu" aria-expanded={drop}>
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-base sm:h-11 sm:w-11 font-medium text-night">{user.name.charAt(0).toUpperCase()}</span>
                   <span className="text-[15px]">{user.name.split(' ')[0]}</span>
@@ -178,7 +178,7 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <div className="hidden items-center gap-3 md:flex">
+              <div className="hidden items-center gap-3 xl:flex">
                 <Link to="/login" className="text-[15px]">Sign in</Link>
                 <Link to="/register" className="btn-dark !px-5 !py-2.5">Sign up</Link>
               </div>
@@ -234,7 +234,7 @@ export default function Navbar() {
     </header>
 
     {mobile && (
-      <div className="nav-dark fixed inset-0 z-50 text-ink md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+      <div className="nav-dark fixed inset-0 z-50 text-ink xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
         <div className="absolute inset-0 bg-black/70" onClick={() => setMobile(false)} />
         <aside className="slide-in absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-mist shadow-2xl">
           <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">
